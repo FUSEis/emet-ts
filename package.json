@@ -56,6 +56,7 @@
     "@ai-sdk/otel": "1.0.187",
     "@biomejs/biome": "2.6.9",
     "@opentelemetry/api": "1.9.1",
+    "@opentelemetry/resources": "2.12.0",
     "@opentelemetry/sdk-trace-base": "2.12.0",
     "@opentelemetry/sdk-trace-node": "2.12.0",
     "@types/node": "22.20.7",
