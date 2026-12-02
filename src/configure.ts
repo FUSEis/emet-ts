@@ -1,0 +1,213 @@
+/** configure(): the span processor the app passes to its own tracer provider, and the pipeline behind it. */
+import type { Context } from "@opentelemetry/api";
+import type { ReadableSpan, Span, SpanProcessor } from "@opentelemetry/sdk-trace-base";
+import { captured, type DeliveryResult, newResult } from "./delivery.js";
+import { buildEnvelope, TurnSkipped } from "./envelope.js";
+import { log } from "./log.js";
+import { EmetSpanProcessor } from "./processor.js";
+import { SendQueue } from "./queue.js";
+import { Scrubber } from "./redact.js";
+import { DEFAULT_ENDPOINT, ENDPOINT_VARIABLE, resolveEndpoint, Sender } from "./transport.js";
+import { addListener, type CapturedTurn, removeListener } from "./turn.js";
+
+export const KEY_VARIABLE = "EMET_APPLICATION_KEY";
+const OFF_MESSAGE = `Emet is off: ${KEY_VARIABLE} is not set. Create a key for your Application in Emet and set it.`;
+export const DEFAULT_FLUSH_MS = 10_000;
+
+export interface ConfigureOptions {
+  /** Names the app in Emet */
+  serviceName?: string;
+  /** Receives each turn's delivery result, after it is sent */
+  onDelivery?: (result: DeliveryResult) => void;
+  /** For testing against Emet on this machine; without it, EMET_ENDPOINT is used, then production */
+  endpoint?: string;
+}
+
+/** What turns go through once Emet is on. report() reads it in a later task. */
+export interface Active {
+  processor: EmetSpanProcessor;
+  queue: SendQueue;
+  origin: string;
+  key: string;
+  /** Called with every turn's result once it is known, sent or not, so nothing waits for a turn that is gone. Replaceable. */
+  settled: (turnId: number, result: DeliveryResult | null) => void;
+}
+
+let active: Active | undefined;
+let saidOff = false;
+let saidBadEndpoint = false;
+
+/** The processor handed out while Emet is off: it does nothing, so the app's setup does not change shape. */
+class OffProcessor implements SpanProcessor {
+  onStart(_span: Span, _context: Context): void {}
+  onEnd(_span: ReadableSpan): void {}
+  async forceFlush(): Promise<void> {}
+  async shutdown(): Promise<void> {}
+}
+
+class Pipeline {
+  private lastOutcome = "";
+  private readonly secrets: readonly string[];
+
+  constructor(
+    private readonly sender: Sender,
+    private readonly origin: string,
+    key: string,
+    private readonly serviceName: string | undefined,
+    private readonly onDelivery: ((result: DeliveryResult) => void) | undefined,
+    private readonly settled: (turnId: number, result: DeliveryResult | null) => void,
+  ) {
+    this.secrets = [key];
+  }
+
+  handle = async (turn: CapturedTurn): Promise<DeliveryResult> => {
+    let result: DeliveryResult | null = null;
+    try {
+      result = await this.send(turn);
+      return result;
+    } finally {
+      // Also when sending threw, so report() is not left waiting for this turn
+      this.settled(turn.info.id, result);
+    }
+  };
+
+  private async send(turn: CapturedTurn): Promise<DeliveryResult> {
+    let envelope: ReturnType<typeof buildEnvelope>;
+    try {
+      envelope = buildEnvelope(turn, this.secrets);
+    } catch (error) {
+      if (error instanceof TurnSkipped) return newResult("skipped", error.reason);
+      throw error;
+    }
+    if (this.serviceName) envelope.resource["service.name"] = new Scrubber(this.secrets).text(this.serviceName);
+    return this.sender.send(envelope);
+  }
+
+  deliver = (result: DeliveryResult): void => {
+    const outcome = JSON.stringify([
+      result.status,
+      result.reason,
+      result.code,
+      result.unattributed,
+      result.late || result.late_after_retry,
+      result.gaps,
+    ]);
+    if (outcome !== this.lastOutcome) {
+      this.lastOutcome = outcome;
+      this.log(result);
+    }
+    if (!this.onDelivery) return;
+    try {
+      this.onDelivery(result);
+    } catch (error) {
+      log.error("Emet's onDelivery callback failed", error);
+    }
+  };
+
+  private log(result: DeliveryResult): void {
+    const { trace_id: traceId, reason } = result;
+    if (result.status === "skipped") {
+      log.warn(`Emet skipped a turn: ${reason}`);
+    } else if (result.status === "stopped") {
+      log.warn(`Emet stopped sending turn ${traceId}: ${result.code ? `${reason} (${result.code})` : reason}`);
+    } else if (captured(result)) {
+      log.info(`Emet captured turn ${traceId}. It shows under AI usage: ${this.origin}/ai-usage`);
+    } else {
+      const problems = [
+        ...(result.unattributed ? ["tenant_ref matched no Team"] : []),
+        ...(result.late || result.late_after_retry ? ["it arrived after the trace closed"] : []),
+        ...Object.entries(result.gaps)
+          .filter(([, names]) => names.length)
+          .map(([key, names]) => `${key}: ${names.join(", ")}`),
+      ];
+      log.warn(`Emet received turn ${traceId}, but ${problems.join("; ")}`);
+    }
+  }
+}
+
+/**
+ * Returns Emet's span processor, to pass to the app's tracer provider next to its other processors.
+ *
+ * Reads the key from EMET_APPLICATION_KEY. Without it, or with an EMET_ENDPOINT that is not production or localhost,
+ * it logs once and returns a processor that does nothing. The first call that turns Emet on sets it up; later calls
+ * return the same processor. An explicit endpoint that is not production or localhost throws TypeError, as a typo in
+ * code should.
+ */
+export function configure(options: ConfigureOptions = {}): SpanProcessor {
+  const { endpoint, serviceName, onDelivery } = options;
+  // An explicit bad endpoint throws here, before anything is installed
+  let [origin, source] = endpoint === undefined ? [DEFAULT_ENDPOINT, ""] : resolveEndpoint(endpoint, undefined);
+  if (active) return active.processor;
+  try {
+    if (endpoint === undefined) {
+      try {
+        [origin, source] = resolveEndpoint(undefined, process.env[ENDPOINT_VARIABLE]);
+      } catch {
+        // The value is not logged: a URL can carry credentials
+        if (!saidBadEndpoint) {
+          saidBadEndpoint = true;
+          log.error(
+            `Emet is off: ${ENDPOINT_VARIABLE} is not https://app.emet.so or a localhost address. ` +
+              "Unset it, or set it to your local Emet, such as http://localhost:8000.",
+          );
+        }
+        return new OffProcessor();
+      }
+    }
+    const key = (process.env[KEY_VARIABLE] ?? "").trim();
+    if (!key) {
+      if (!saidOff) {
+        saidOff = true;
+        log.warn(OFF_MESSAGE);
+      }
+      return new OffProcessor();
+    }
+    // report() replaces settled; until then nothing waits on a turn
+    const self: Pick<Active, "origin" | "key" | "settled"> = { origin, key, settled: () => {} };
+    const settled: Active["settled"] = (turnId, result) => self.settled(turnId, result);
+    const pipeline = new Pipeline(new Sender(origin, key), origin, key, serviceName, onDelivery, settled);
+    const queue = new SendQueue(pipeline.handle, pipeline.deliver);
+    const processor = new EmetSpanProcessor({
+      onTurn: (turn) => {
+        const dropped = queue.submit(turn);
+        // Settled here, so report() does not wait for a turn that will never be sent
+        if (dropped) settled(turn.info.id, newResult("skipped", dropped));
+      },
+    });
+    addListener(processor);
+    active = Object.assign(self, { processor, queue });
+    if (origin !== DEFAULT_ENDPOINT) {
+      // A local endpoint left in a deployed app would lose every turn as unreachable
+      log.warn(`Emet sends turns to ${origin}, not production (set by ${source}). Remove it to send to production.`);
+    }
+    return processor;
+  } catch (error) {
+    log.error("Emet is off: it failed to set up", error);
+    return new OffProcessor();
+  }
+}
+
+/**
+ * Resolves true once every finished turn has been sent, or false when the timeout ran out first. Await it before a
+ * serverless function's response is complete, for example in Next.js after(), or before a process exits. A turn whose
+ * turn() block or spans are still open is not finished yet.
+ */
+export function flush(timeoutMs: number = DEFAULT_FLUSH_MS): Promise<boolean> {
+  try {
+    return active ? active.queue.flush(timeoutMs) : Promise.resolve(true);
+  } catch (error) {
+    log.error("Emet failed to flush", error);
+    return Promise.resolve(false);
+  }
+}
+
+/** The running pipeline, or undefined while Emet is off. */
+export const activeState = (): Active | undefined => active;
+
+/** Forgets the configured state. Tests only. */
+export function resetForTests(): void {
+  if (active) removeListener(active.processor);
+  active = undefined;
+  saidOff = false;
+  saidBadEndpoint = false;
+}
