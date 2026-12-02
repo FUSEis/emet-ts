@@ -1,0 +1,240 @@
+{
+  "tenant_ref": "team_editorial",
+  "conversation_id": "thread-1",
+  "trace_id": "0af7651916cd43dd8448eb211c80319c-0000000000000001",
+  "enduser_ref": "",
+  "ingestion_mode": "sdk",
+  "semconv_version": "emet-genai-1",
+  "resource": {
+    "service.name": "support-agent",
+    "telemetry.sdk.name": "emet-sdk-js",
+    "telemetry.sdk.version": "0.0.0"
+  },
+  "spans": [
+    {
+      "span_id": "0000000000000001",
+      "parent_span_id": "",
+      "name": "invoke_agent mock-model-id",
+      "kind": "turn",
+      "operation": "invoke_agent",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.000000Z",
+      "ended_at": "2027-01-15T08:00:00.011000Z",
+      "model_name": "mock-model-id",
+      "provider": "mock-provider",
+      "attributes": {
+        "gen_ai.request.model": "mock-model-id"
+      }
+    },
+    {
+      "span_id": "0000000000000002",
+      "parent_span_id": "0000000000000001",
+      "name": "step 1",
+      "kind": "step",
+      "operation": "agent_step",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.001000Z",
+      "ended_at": "2027-01-15T08:00:00.006000Z"
+    },
+    {
+      "span_id": "0000000000000003",
+      "parent_span_id": "0000000000000002",
+      "name": "chat mock-model-id",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.002000Z",
+      "ended_at": "2027-01-15T08:00:00.003000Z",
+      "model_name": "mock-model",
+      "provider": "mock-provider",
+      "response_id": "resp-1",
+      "input_tokens": 120,
+      "output_tokens": 18,
+      "finish_reason": "tool-calls",
+      "attributes": {
+        "gen_ai.request.model": "mock-model-id"
+      },
+      "payload": {
+        "input_messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "content": "How did paid search do each day?"
+              }
+            ]
+          }
+        ],
+        "output_messages": [
+          {
+            "role": "assistant",
+            "finish_reason": "tool_call",
+            "parts": [
+              {
+                "type": "tool_call",
+                "id": "call-1",
+                "name": "getDaily",
+                "arguments": {
+                  "channel": "paid_search"
+                }
+              }
+            ]
+          }
+        ],
+        "system_instructions": [
+          {
+            "type": "prompt_hash",
+            "name": "sha256",
+            "content": "770e53b5eda7939d560c6a305485b90ecbd02608dfc66858745e7e3065ddeeb0"
+          }
+        ],
+        "tool_definitions": [
+          {
+            "type": "function",
+            "name": "getDaily",
+            "inputSchema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "channel"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Daily spend on a channel"
+          }
+        ]
+      }
+    },
+    {
+      "span_id": "0000000000000004",
+      "parent_span_id": "0000000000000002",
+      "name": "execute_tool getDaily",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "error",
+      "started_at": "2027-01-15T08:00:00.004000Z",
+      "ended_at": "2027-01-15T08:00:00.005000Z",
+      "tool_name": "getDaily",
+      "tool_call_id": "call-1",
+      "error_type": "Error",
+      "error_message": "ConnectionError: the spend database did not answer",
+      "payload": {
+        "arguments": {
+          "channel": "paid_search"
+        }
+      }
+    },
+    {
+      "span_id": "0000000000000005",
+      "parent_span_id": "0000000000000001",
+      "name": "step 2",
+      "kind": "step",
+      "operation": "agent_step",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.007000Z",
+      "ended_at": "2027-01-15T08:00:00.010000Z"
+    },
+    {
+      "span_id": "0000000000000006",
+      "parent_span_id": "0000000000000005",
+      "name": "chat mock-model-id",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.008000Z",
+      "ended_at": "2027-01-15T08:00:00.009000Z",
+      "model_name": "mock-model",
+      "provider": "mock-provider",
+      "response_id": "resp-1",
+      "input_tokens": 240,
+      "output_tokens": 32,
+      "finish_reason": "stop",
+      "attributes": {
+        "gen_ai.request.model": "mock-model-id"
+      },
+      "payload": {
+        "input_messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "content": "How did paid search do each day?"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "parts": [
+              {
+                "type": "tool_call",
+                "id": "call-1",
+                "name": "getDaily",
+                "arguments": {
+                  "channel": "paid_search"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "parts": [
+              {
+                "type": "tool_call_response",
+                "id": "call-1",
+                "response": "Error: ConnectionError: the spend database did not answer"
+              }
+            ]
+          }
+        ],
+        "output_messages": [
+          {
+            "role": "assistant",
+            "finish_reason": "stop",
+            "parts": [
+              {
+                "type": "text",
+                "content": "I could not read the daily spend."
+              }
+            ]
+          }
+        ],
+        "system_instructions": [
+          {
+            "type": "prompt_hash",
+            "name": "sha256",
+            "content": "770e53b5eda7939d560c6a305485b90ecbd02608dfc66858745e7e3065ddeeb0"
+          }
+        ],
+        "tool_definitions": [
+          {
+            "type": "function",
+            "name": "getDaily",
+            "inputSchema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "channel"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Daily spend on a channel"
+          }
+        ]
+      },
+      "is_final_output": true
+    }
+  ],
+  "end": true
+}

@@ -1,0 +1,168 @@
+{
+  "spans": [
+    {
+      "name": "invoke_agent mock-model-id",
+      "span_id": 1,
+      "parent_span_id": null,
+      "start_time": 1800000000000000000,
+      "end_time": 1800000000011000000,
+      "status": {
+        "code": "UNSET",
+        "description": null
+      },
+      "attributes": {
+        "gen_ai.input.messages": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"How did paid search do each day?\"}]}]",
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.output.messages": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"call-1\",\"name\":\"getDaily\",\"arguments\":{\"channel\":\"paid_search\"}},{\"type\":\"tool_call_response\",\"id\":\"call-1\",\"response\":\"Error: ConnectionError: the spend database did not answer\"},{\"type\":\"text\",\"content\":\"I could not read the daily spend.\"}],\"finish_reason\":\"stop\"}]",
+        "gen_ai.provider.name": "mock-provider",
+        "gen_ai.request.model": "mock-model-id",
+        "gen_ai.response.finish_reasons": [
+          "stop"
+        ],
+        "gen_ai.system_instructions": "[{\"type\":\"text\",\"content\":\"You answer spend questions. Be brief.\"}]",
+        "gen_ai.usage.input_tokens": 360,
+        "gen_ai.usage.output_tokens": 50
+      },
+      "events": [],
+      "resource": {
+        "service.name": "support-agent"
+      }
+    },
+    {
+      "name": "step 1",
+      "span_id": 2,
+      "parent_span_id": 1,
+      "start_time": 1800000000001000000,
+      "end_time": 1800000000006000000,
+      "status": {
+        "code": "UNSET",
+        "description": null
+      },
+      "attributes": {
+        "gen_ai.operation.name": "agent_step"
+      },
+      "events": [],
+      "resource": {
+        "service.name": "support-agent"
+      }
+    },
+    {
+      "name": "chat mock-model-id",
+      "span_id": 3,
+      "parent_span_id": 2,
+      "start_time": 1800000000002000000,
+      "end_time": 1800000000003000000,
+      "status": {
+        "code": "UNSET",
+        "description": null
+      },
+      "attributes": {
+        "gen_ai.client.operation.duration": 0.001,
+        "gen_ai.input.messages": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"How did paid search do each day?\"}]}]",
+        "gen_ai.operation.name": "chat",
+        "gen_ai.output.messages": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"call-1\",\"name\":\"getDaily\",\"arguments\":{\"channel\":\"paid_search\"}}],\"finish_reason\":\"tool_call\"}]",
+        "gen_ai.provider.name": "mock-provider",
+        "gen_ai.request.model": "mock-model-id",
+        "gen_ai.response.finish_reasons": [
+          "tool-calls"
+        ],
+        "gen_ai.response.id": "resp-1",
+        "gen_ai.response.model": "mock-model",
+        "gen_ai.system_instructions": "[{\"type\":\"text\",\"content\":\"You answer spend questions. Be brief.\"}]",
+        "gen_ai.tool.definitions": "[{\"type\":\"function\",\"name\":\"getDaily\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"channel\":{\"type\":\"string\"}},\"required\":[\"channel\"],\"additionalProperties\":false},\"description\":\"Daily spend on a channel\"}]",
+        "gen_ai.usage.input_tokens": 120,
+        "gen_ai.usage.output_tokens": 18
+      },
+      "events": [],
+      "resource": {
+        "service.name": "support-agent"
+      }
+    },
+    {
+      "name": "execute_tool getDaily",
+      "span_id": 4,
+      "parent_span_id": 2,
+      "start_time": 1800000000004000000,
+      "end_time": 1800000000005000000,
+      "status": {
+        "code": "ERROR",
+        "description": "ConnectionError: the spend database did not answer"
+      },
+      "attributes": {
+        "gen_ai.execute_tool.duration": 0.001,
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.call.arguments": "{\"channel\":\"paid_search\"}",
+        "gen_ai.tool.call.id": "call-1",
+        "gen_ai.tool.name": "getDaily",
+        "gen_ai.tool.type": "function"
+      },
+      "events": [
+        {
+          "name": "exception",
+          "attributes": {
+            "exception.message": "ConnectionError: the spend database did not answer",
+            "exception.stacktrace": "Error: ConnectionError: the spend database did not answer\n    at execute (tools/spend.ts:12:11)",
+            "exception.type": "Error"
+          }
+        }
+      ],
+      "resource": {
+        "service.name": "support-agent"
+      }
+    },
+    {
+      "name": "step 2",
+      "span_id": 5,
+      "parent_span_id": 1,
+      "start_time": 1800000000007000000,
+      "end_time": 1800000000010000000,
+      "status": {
+        "code": "UNSET",
+        "description": null
+      },
+      "attributes": {
+        "gen_ai.operation.name": "agent_step"
+      },
+      "events": [],
+      "resource": {
+        "service.name": "support-agent"
+      }
+    },
+    {
+      "name": "chat mock-model-id",
+      "span_id": 6,
+      "parent_span_id": 5,
+      "start_time": 1800000000008000000,
+      "end_time": 1800000000009000000,
+      "status": {
+        "code": "UNSET",
+        "description": null
+      },
+      "attributes": {
+        "gen_ai.client.operation.duration": 0.001,
+        "gen_ai.input.messages": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"How did paid search do each day?\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"call-1\",\"name\":\"getDaily\",\"arguments\":{\"channel\":\"paid_search\"}}]},{\"role\":\"tool\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"call-1\",\"response\":\"Error: ConnectionError: the spend database did not answer\"}]}]",
+        "gen_ai.operation.name": "chat",
+        "gen_ai.output.messages": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I could not read the daily spend.\"}],\"finish_reason\":\"stop\"}]",
+        "gen_ai.provider.name": "mock-provider",
+        "gen_ai.request.model": "mock-model-id",
+        "gen_ai.response.finish_reasons": [
+          "stop"
+        ],
+        "gen_ai.response.id": "resp-1",
+        "gen_ai.response.model": "mock-model",
+        "gen_ai.system_instructions": "[{\"type\":\"text\",\"content\":\"You answer spend questions. Be brief.\"}]",
+        "gen_ai.tool.definitions": "[{\"type\":\"function\",\"name\":\"getDaily\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"channel\":{\"type\":\"string\"}},\"required\":[\"channel\"],\"additionalProperties\":false},\"description\":\"Daily spend on a channel\"}]",
+        "gen_ai.usage.input_tokens": 240,
+        "gen_ai.usage.output_tokens": 32
+      },
+      "events": [],
+      "resource": {
+        "service.name": "support-agent"
+      }
+    }
+  ],
+  "turn": {
+    "tenant_ref": "team_editorial",
+    "conversation_id": "thread-1"
+  }
+}

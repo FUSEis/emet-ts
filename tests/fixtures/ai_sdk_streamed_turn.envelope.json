@@ -1,0 +1,93 @@
+{
+  "tenant_ref": "team_editorial",
+  "conversation_id": "thread-1",
+  "trace_id": "0af7651916cd43dd8448eb211c80319c-0000000000000001",
+  "enduser_ref": "ada@acme.example",
+  "ingestion_mode": "sdk",
+  "semconv_version": "emet-genai-1",
+  "resource": {
+    "service.name": "support-agent",
+    "telemetry.sdk.name": "emet-sdk-js",
+    "telemetry.sdk.version": "0.0.0"
+  },
+  "spans": [
+    {
+      "span_id": "0000000000000001",
+      "parent_span_id": "",
+      "name": "invoke_agent mock-model-id",
+      "kind": "turn",
+      "operation": "invoke_agent",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.000000Z",
+      "ended_at": "2027-01-15T08:00:00.005000Z",
+      "model_name": "mock-model-id",
+      "provider": "mock-provider",
+      "attributes": {
+        "gen_ai.request.model": "mock-model-id"
+      }
+    },
+    {
+      "span_id": "0000000000000002",
+      "parent_span_id": "0000000000000001",
+      "name": "step 1",
+      "kind": "step",
+      "operation": "agent_step",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.001000Z",
+      "ended_at": "2027-01-15T08:00:00.004000Z"
+    },
+    {
+      "span_id": "0000000000000003",
+      "parent_span_id": "0000000000000002",
+      "name": "chat mock-model-id",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.002000Z",
+      "ended_at": "2027-01-15T08:00:00.003000Z",
+      "model_name": "mock-model",
+      "provider": "mock-provider",
+      "response_id": "resp-1",
+      "input_tokens": 90,
+      "output_tokens": 7,
+      "finish_reason": "stop",
+      "attributes": {
+        "gen_ai.request.model": "mock-model-id"
+      },
+      "payload": {
+        "input_messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "content": "How is paid search trending?"
+              }
+            ]
+          }
+        ],
+        "output_messages": [
+          {
+            "role": "assistant",
+            "finish_reason": "stop",
+            "parts": [
+              {
+                "type": "text",
+                "content": "Paid search is up 4%."
+              }
+            ]
+          }
+        ],
+        "system_instructions": [
+          {
+            "type": "prompt_hash",
+            "name": "sha256",
+            "content": "770e53b5eda7939d560c6a305485b90ecbd02608dfc66858745e7e3065ddeeb0"
+          }
+        ]
+      },
+      "is_final_output": true
+    }
+  ],
+  "end": true
+}

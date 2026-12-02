@@ -1,9 +1,10 @@
+import { writeFileSync } from "node:fs";
 import { SpanStatusCode } from "@opentelemetry/api";
 import { describe, expect, test } from "vitest";
 import { buildEnvelope, type Envelope, type EnvelopeSpan, TurnSkipped } from "../src/envelope.js";
 import { identifier } from "../src/ids.js";
 import { VERSION } from "../src/version.js";
-import { loadFixture, readFixture } from "./support/fixtures.js";
+import { fixturePath, loadFixture, readFixture } from "./support/fixtures.js";
 import { op, span, turnOf } from "./support/spans.js";
 
 // The name and version emet-py recorded the fixtures with, so a release leaves their bytes, and Emet's copies, unchanged
@@ -35,6 +36,45 @@ describe("the Python fixtures", () => {
     envelope.resource["telemetry.sdk.name"] = PYTHON_SDK.name;
     envelope.resource["telemetry.sdk.version"] = PYTHON_SDK.version;
     expect(JSON.parse(JSON.stringify(envelope))).toEqual(readFixture(name, "envelope"));
+  });
+});
+
+// This SDK's own fixtures, recorded by scripts/record-fixtures.ts. `npm run fixtures:update` rewrites the envelopes
+const AI_SDK_FIXTURES = ["ai_sdk_tool_turn", "ai_sdk_failed_tool", "ai_sdk_streamed_turn"];
+
+describe("the AI SDK fixtures", () => {
+  test.each(AI_SDK_FIXTURES)("%s builds its envelope", (name) => {
+    // The version changes with every release; the fixture pins the shape, not the release
+    const envelope = fromFixture(name);
+    expect(envelope.resource["telemetry.sdk.version"]).toBe(VERSION);
+    envelope.resource["telemetry.sdk.version"] = "0.0.0";
+    const built = JSON.parse(JSON.stringify(envelope));
+    if (process.env.UPDATE_FIXTURES) {
+      writeFileSync(fixturePath(`${name}.envelope.json`), `${JSON.stringify(built, null, 2)}\n`);
+    }
+    expect(built).toEqual(readFixture(name, "envelope"));
+  });
+
+  test.each(AI_SDK_FIXTURES)("%s puts no span on unknown", (name) => {
+    expect(fromFixture(name).spans.filter((s) => s.kind === "unknown")).toEqual([]);
+  });
+
+  test("the tool turn's secret and image never reach the envelope", () => {
+    const text = JSON.stringify(fromFixture("ai_sdk_tool_turn"));
+    expect(text).not.toContain("sk-ant-");
+    expect(text).not.toContain("iVBORw0K");
+    expect(text).toContain("We spent $48,210.55 on paid search.");
+  });
+
+  test("the failed tool keeps its error, cut at the JavaScript stack", () => {
+    const tool = fromFixture("ai_sdk_failed_tool").spans.find((s) => s.kind === "tool");
+    expect(tool?.status).toBe("error");
+    expect(JSON.stringify(tool)).toContain("ConnectionError: the spend database did not answer");
+    expect(JSON.stringify(tool)).not.toContain("tools/spend.ts");
+  });
+
+  test("the streamed turn is a turn, a step and a model call", () => {
+    expect(fromFixture("ai_sdk_streamed_turn").spans.map((s) => s.kind)).toEqual(["turn", "step", "model"]);
   });
 });
 
