@@ -1,9 +1,9 @@
 import { BasicTracerProvider } from "@opentelemetry/sdk-trace-base";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { configure, flush, resetForTests } from "../src/configure.js";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { configure, flush, report, resetForTests } from "../src/configure.js";
 import type { DeliveryResult } from "../src/delivery.js";
 import { turn } from "../src/turn.js";
-import { KEY, stubEmet } from "./support/emet.js";
+import { KEY, type Posted, stubEmet } from "./support/emet.js";
 
 type Spy = { mock: { calls: unknown[][] } };
 let info: Spy;
@@ -250,4 +250,103 @@ test("an unreachable Emet stops the turn without reaching the app", async () => 
 
 test("flush with Emet off resolves true", async () => {
   expect(await flush()).toBe(true);
+});
+
+describe("report()", () => {
+  const TRACE = "11111111-1111-1111-1111-111111111111";
+  const FLAGGED_REPORT = { version: 1, report: { status: "flagged" }, claims: [] };
+  const chat = (tracer: ReturnType<typeof tracerWith>) =>
+    turn({ tenantRef: "team", conversationId: "thread-1" }, async (sent) => {
+      tracer.startSpan("chat", { attributes: { "gen_ai.operation.name": "chat" } }).end();
+      return sent;
+    });
+
+  test("reads back the turn the callback sent", async () => {
+    const reads: Posted[] = [];
+    const posts = stubEmet([], { trace: TRACE, reads, readAnswers: [{ status: 200, body: FLAGGED_REPORT }] });
+    const sent = await chat(tracerWith());
+    expect(await flush(5000)).toBe(true);
+    const result = await report(sent, { timeoutMs: 5000 });
+    expect(result).toEqual({ status: "ready", reason: "", trace: TRACE, document: FLAGGED_REPORT, flagged: true });
+    const [read, ...more] = reads;
+    expect(more).toEqual([]);
+    expect(read?.url).toBe(`https://app.emet.so/api/v1/traces/${TRACE}/report/`);
+    expect(read?.headers.Authorization).toBe(`Bearer ${KEY}`);
+    // The trace id came from the send, with no second lookup
+    expect(posts).toHaveLength(1);
+  });
+
+  test("takes the trace id of a delivery result", async () => {
+    const results: DeliveryResult[] = [];
+    stubEmet([], { trace: TRACE, readAnswers: [{ status: 404, body: { code: "not_assessed" } }] });
+    await chat(tracerWith({ onDelivery: (r) => results.push(r) }));
+    expect(await flush(5000)).toBe(true);
+    const result = await report(results[0]?.trace ?? "", { timeoutMs: 0 });
+    expect([result.status, result.trace, result.flagged]).toEqual(["not_assessed", TRACE, false]);
+  });
+
+  test("on a skipped turn says it was not sent", async () => {
+    const reads: Posted[] = [];
+    stubEmet([], { reads });
+    tracerWith();
+    const sent = await turn({ tenantRef: "team", conversationId: "thread-1" }, async (handle) => handle);
+    expect(await flush(5000)).toBe(true);
+    const result = await report(sent, { timeoutMs: 5000 });
+    expect([result.status, result.reason, reads]).toEqual(["not_sent", "no_spans", []]);
+  });
+
+  test("on a turn the SDK failed to send does not wait", async () => {
+    stubEmet();
+    const tracer = tracerWith();
+    const sent = await turn({ tenantRef: "team", conversationId: "thread-1" }, async (handle) => {
+      const span = tracer.startSpan("chat");
+      Object.defineProperty((span as unknown as { attributes: object }).attributes, "gen_ai.operation.name", {
+        enumerable: true,
+        get() {
+          throw new Error("boom");
+        },
+      });
+      span.end();
+      return handle;
+    });
+    expect(await flush(5000)).toBe(true);
+    // The failed turn is on record, so report() answers without waiting out its budget
+    const result = await report(sent, { timeoutMs: 0 });
+    expect([result.status, result.reason]).toEqual(["not_sent", "sdk_error"]);
+  });
+
+  test("without a key says Emet is off", async () => {
+    vi.stubEnv("EMET_APPLICATION_KEY", "");
+    const reads: Posted[] = [];
+    stubEmet([], { reads });
+    tracerWith();
+    const sent = await turn({ tenantRef: "team", conversationId: "thread-1" }, async (handle) => handle);
+    const off = { status: "not_sent", reason: "emet_off", trace: "", document: null, flagged: false };
+    expect(await report(sent, { timeoutMs: 5000 })).toEqual(off);
+    expect(await report(TRACE, { timeoutMs: 5000 })).toEqual(off);
+    expect(reads).toEqual([]);
+  });
+
+  test("never rejects into the app", async () => {
+    stubEmet([], { readAnswers: [new Error("boom")] });
+    configure();
+    const broken = { status: "unavailable", reason: "sdk_error", trace: "", document: null, flagged: false };
+    expect(await report(TRACE, { timeoutMs: 5000 })).toEqual(broken);
+    expect(await report(TRACE, { timeoutMs: "soon" as never })).toEqual(broken);
+    expect(await report(TRACE, undefined as never)).toEqual(broken);
+    expect(logged().match(/Emet failed to read a report/g)).toHaveLength(3);
+    expect(logged()).not.toContain(KEY);
+  });
+
+  test("refuses to wait inside onDelivery", async () => {
+    const reads: Posted[] = [];
+    stubEmet([], { trace: TRACE, reads });
+    const seen: Promise<unknown>[] = [];
+    await chat(tracerWith({ onDelivery: (result) => seen.push(report(result.trace, { timeoutMs: 30_000 })) }));
+    expect(await flush(5000)).toBe(true);
+    expect(await Promise.all(seen)).toEqual([
+      { status: "unavailable", reason: "sdk_thread", trace: "", document: null, flagged: false },
+    ]);
+    expect(reads).toEqual([]);
+  });
 });

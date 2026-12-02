@@ -321,6 +321,12 @@ describe("over HTTP", () => {
     expect(server.seen[0]?.headers.authorization).toBe(`Bearer ${KEY}`);
   });
 
+  test("a fractional timeout is accepted", async () => {
+    server = await localEmet();
+    server.answers.push([202, {}, "{}"]);
+    expect((await fetchGet(`${server.origin}/api/v1/traces/`, {}, 4999.47)).status).toBe(202);
+  });
+
   test("an unreachable local Emet stops the turn", async () => {
     const result = await new Sender(`http://127.0.0.1:${await closedPort()}`, KEY).send(envelope(3));
     expect([result.status, result.reason]).toEqual(["stopped", "unreachable"]);

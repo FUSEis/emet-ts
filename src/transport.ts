@@ -99,7 +99,8 @@ async function request(
     headers,
     ...(body === undefined ? {} : { body }),
     redirect: "manual",
-    signal: AbortSignal.timeout(timeoutMs),
+    // AbortSignal.timeout() takes whole milliseconds only, and budgets come from a fractional clock
+    signal: AbortSignal.timeout(Math.ceil(timeoutMs)),
   });
   const replyHeaders: Record<string, string> = {};
   response.headers.forEach((value, name) => {
@@ -254,17 +255,25 @@ export function parseObject(body: string): Record<string, unknown> {
 function retryAfterMs(headers: Record<string, string>): number {
   const value = (headers["retry-after"] ?? "").trim();
   if (!value) return 1000;
+  const seconds = retryAfterSeconds(value);
   // A wait that cannot be read is not retried
-  return retryAfterSeconds(value) * 1000;
+  return Number.isNaN(seconds) ? Number.POSITIVE_INFINITY : seconds * 1000;
 }
 
-/** The wait a Retry-After value names, given as seconds or as an HTTP date; Infinity when it is neither. */
+// Python's float(): decimals, exponents, underscores between digits, inf and infinity, any case
+const PYTHON_FLOAT = /^[+-]?((\d(_?\d)*)?\.?(\d(_?\d)*)?([eE][+-]?\d(_?\d)*)?|inf|infinity|nan)$/i;
+// An HTTP date names its zone; -0000 is RFC 5322's "zone unknown"
+const DATE_ZONE = /(\b(GMT|UT|UTC)|[+-](?!0000)\d{4})$/i;
+
+/** The wait in seconds a Retry-After value names, given as seconds or as an HTTP date. NaN when it is neither. */
 export function retryAfterSeconds(value: string): number {
-  const seconds = Number(value);
-  if (value.trim() && !Number.isNaN(seconds)) return Math.max(0, seconds);
-  // An HTTP date always names its zone, GMT
-  const when = /\bGMT$/.test(value) ? Date.parse(value) : Number.NaN;
-  return Number.isNaN(when) ? Number.POSITIVE_INFINITY : Math.max(0, (when - Date.now()) / 1000);
+  const trimmed = value.trim();
+  if (/\d|inf|nan/i.test(trimmed) && PYTHON_FLOAT.test(trimmed)) {
+    const seconds = Number(trimmed.replaceAll("_", "").replace(/inf(inity)?$/i, "Infinity"));
+    return Number.isNaN(seconds) ? Number.NaN : Math.max(0, seconds);
+  }
+  const when = DATE_ZONE.test(trimmed) ? Date.parse(trimmed) : Number.NaN;
+  return Number.isNaN(when) ? Number.NaN : Math.max(0, (when - Date.now()) / 1000);
 }
 
 export const integer = (value: unknown): number => (typeof value === "number" && Number.isInteger(value) ? value : 0);

@@ -7,8 +7,9 @@ import { log } from "./log.js";
 import { EmetSpanProcessor } from "./processor.js";
 import { SendQueue } from "./queue.js";
 import { Scrubber } from "./redact.js";
+import { type ReportResult, Reports, reportResult } from "./report.js";
 import { DEFAULT_ENDPOINT, ENDPOINT_VARIABLE, resolveEndpoint, Sender } from "./transport.js";
-import { addListener, type CapturedTurn, removeListener } from "./turn.js";
+import { addListener, type CapturedTurn, removeListener, type TurnInfo } from "./turn.js";
 
 export const KEY_VARIABLE = "EMET_APPLICATION_KEY";
 const OFF_MESSAGE = `Emet is off: ${KEY_VARIABLE} is not set. Create a key for your Application in Emet and set it.`;
@@ -23,14 +24,11 @@ export interface ConfigureOptions {
   endpoint?: string;
 }
 
-/** What turns go through once Emet is on. report() reads it in a later task. */
-export interface Active {
+/** What turns go through once Emet is on. */
+interface Active {
   processor: EmetSpanProcessor;
   queue: SendQueue;
-  origin: string;
-  key: string;
-  /** Called with every turn's result once it is known, sent or not, so nothing waits for a turn that is gone. Replaceable. */
-  settled: (turnId: number, result: DeliveryResult | null) => void;
+  reports: Reports;
 }
 
 let active: Active | undefined;
@@ -162,20 +160,19 @@ export function configure(options: ConfigureOptions = {}): SpanProcessor {
       }
       return new OffProcessor();
     }
-    // report() replaces settled; until then nothing waits on a turn
-    const self: Pick<Active, "origin" | "key" | "settled"> = { origin, key, settled: () => {} };
-    const settled: Active["settled"] = (turnId, result) => self.settled(turnId, result);
+    const reports = new Reports(origin, key);
+    // Every turn's result is recorded once known, sent or not, so report() never waits for a turn that is gone
+    const settled = (turnId: number, result: DeliveryResult | null) => reports.record(turnId, result);
     const pipeline = new Pipeline(new Sender(origin, key), origin, key, serviceName, onDelivery, settled);
     const queue = new SendQueue(pipeline.handle, pipeline.deliver);
     const processor = new EmetSpanProcessor({
       onTurn: (turn) => {
         const dropped = queue.submit(turn);
-        // Settled here, so report() does not wait for a turn that will never be sent
         if (dropped) settled(turn.info.id, newResult("skipped", dropped));
       },
     });
     addListener(processor);
-    active = Object.assign(self, { processor, queue });
+    active = { processor, queue, reports };
     if (origin !== DEFAULT_ENDPOINT) {
       // A local endpoint left in a deployed app would lose every turn as unreachable
       log.warn(`Emet sends turns to ${origin}, not production (set by ${source}). Remove it to send to production.`);
@@ -201,8 +198,30 @@ export function flush(timeoutMs: number = DEFAULT_FLUSH_MS): Promise<boolean> {
   }
 }
 
-/** The running pipeline, or undefined while Emet is off. */
-export const activeState = (): Active | undefined => active;
+export interface ReportOptions {
+  /** How long to wait for the report, in milliseconds. 0 never waits: it asks once. */
+  timeoutMs: number;
+}
+
+/**
+ * Waits up to timeoutMs for Emet's report on a turn and resolves with it, or with the reason there is none.
+ *
+ * turn is what the turn() callback received, asked after the callback has finished, or the trace id from a delivery
+ * result. Emet says when to ask again while it is still checking. No request starts once the timeout has passed; one
+ * started with under a second left gets one second. Never rejects: a network or server error is a result too. Check
+ * result.flagged, and read result.document for the answer and its claims.
+ */
+export async function report(turn: TurnInfo | string, options: ReportOptions): Promise<ReportResult> {
+  try {
+    if (!active) return reportResult("not_sent", "emet_off");
+    // Called from onDelivery: waiting here would hold up every turn still to be sent
+    if (active.queue.inDelivery()) return reportResult("unavailable", "sdk_thread");
+    return await active.reports.read(turn, options?.timeoutMs);
+  } catch (error) {
+    log.error("Emet failed to read a report", error);
+    return reportResult("unavailable", "sdk_error");
+  }
+}
 
 /** Forgets the configured state. Tests only. */
 export function resetForTests(): void {
