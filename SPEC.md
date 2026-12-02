@@ -281,9 +281,12 @@ export function identifier(raw: string, limit: number): string {
 - **This SDK names itself `emet-sdk-js`** in `telemetry.sdk.name` and the `User-Agent`. To confirm before release: nothing in Emet branches on the exact name `emet-sdk`.
 - **Time arguments are milliseconds**, named `timeoutMs`.
 - **`cache_write_1h_tokens` is not sent**, as in Python.
+- **`turn(values, fn)` holds for streaming** (spike, 2026-12-02, `ai` 7.0.187 and `@ai-sdk/otel` 1.0.187, a real `NodeTracerProvider`, the mock model, one tool call over two steps). The SDK's `AsyncLocalStorage` value was visible in `onStart` for all six spans (`invoke_agent`, two `agent_step`, two `chat`, `execute_tool`) in each case:
+  - `generateText` awaited inside `fn`: no span open when `fn` returned.
+  - `streamText` with its text awaited inside `fn`: no span open when `fn` returned.
+  - `streamText` returned from `fn` as a `Response` and read afterwards: the `invoke_agent` span was open when `fn` returned, and the spans started after it still carried the turn. The processor's rule, that a turn is finished once its block has closed and every span started in it has ended, therefore collects the whole turn. No API change is needed.
 
 ## Open Questions
 
-1. **Does `turn()` hold for streaming as specified?** `streamText` returns before the model is called. If `@ai-sdk/otel` starts the agent span after `fn` has returned, the block closes with no span open and the turn is reported `no_spans`. The first implementation task is a spike that settles this with the real package. If it fails, the fix is one of: keep the block open until the returned stream is consumed, or add an explicit handle (`const t = openTurn(values)` ... `t.end()`). The result comes back to the maintainer before anything is built on it.
-2. **`emet-cli check --last` in a TypeScript project.** `check` scans Python files and dependency files for its setup findings. It has not been run in a folder without them. If `--last` refuses or reports misleading setup problems, success criterion 9 falls back to reading the delivery file, and the CLI fix is a follow-up in emet-py.
-3. **Who creates `FUSEis/emet-ts` and configures npm trusted publishing?** Both need organization rights. Until then this is a local repository.
+1. **`emet-cli check --last` in a TypeScript project.** `check` scans Python files and dependency files for its setup findings. It has not been run in a folder without them. If `--last` refuses or reports misleading setup problems, success criterion 9 falls back to reading the delivery file, and the CLI fix is a follow-up in emet-py.
+2. **Who creates `FUSEis/emet-ts` and configures npm trusted publishing?** Both need organization rights. Until then this is a local repository.
