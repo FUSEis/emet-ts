@@ -285,6 +285,8 @@ export function identifier(raw: string, limit: number): string {
   - `generateText` awaited inside `fn`: no span open when `fn` returned.
   - `streamText` with its text awaited inside `fn`: no span open when `fn` returned.
   - `streamText` returned from `fn` as a `Response` and read afterwards: the `invoke_agent` span was open when `fn` returned, and the spans started after it still carried the turn. The processor's rule, that a turn is finished once its block has closed and every span started in it has ended, therefore collects the whole turn. No API change is needed.
+- **A closed block is acted on one macrotask later** (found 2026-12-02, building the example). The spike's callbacks were `async`. With a synchronous callback, as in `turn(values, () => streamText(...).toUIMessageStreamResponse())`, the block closed before `streamText()` started its first span a microtask later, so the turn went out empty. `generateText()` starts its first span four microtasks after the call. The processor now waits one macrotask (`setImmediate`) after a callback settles before it treats the block as closed, and `flush()` waits that out. `report()` still sees the block closed at once. Nothing in the API or the data sent changes.
+- **The SDK's state is shared across copies of it in one process** (found the same day). Next.js bundles the SDK once with the instrumentation that calls `configure()` and again with each route that calls `turn()`; with module variables, no turn reached the processor. The state lives on `globalThis` under `Symbol.for("emet-sdk.shared.v1")`.
 
 ## Open Questions
 

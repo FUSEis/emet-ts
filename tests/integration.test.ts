@@ -128,14 +128,16 @@ describe("streamText", () => {
   });
 
   test("a stream returned from turn() as a Response and read afterwards is sent whole", async () => {
-    // The documented pattern for a route handler: the response streams after turn() has returned
-    const response = await turn(TURN, async () =>
-      streamText({ model: streamingModel(), prompt: "How is paid search trending?" }).toTextStreamResponse(),
+    // The README's pattern for a route handler: the response streams after turn() has returned
+    const response = await turn(TURN, () =>
+      streamText({ model: streamingModel(), prompt: "How is paid search trending?" }).toUIMessageStreamResponse(),
     );
     // Nothing is finished while the stream is unread
     expect(await flush(50)).toBe(true);
     expect(posts).toEqual([]);
-    expect(await response.text()).toBe("Paid search is up 4%.");
+    const body = await response.text();
+    expect(body).toContain('"delta":"Paid search "');
+    expect(body).toContain('"delta":"is up 4%."');
     await vi.waitFor(async () => {
       expect(await flush(5000)).toBe(true);
       expect(posts).toHaveLength(1);

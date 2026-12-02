@@ -192,12 +192,16 @@ export function configure(options: ConfigureOptions = {}): SpanProcessor {
  * serverless function's response is complete, for example in Next.js after(), or before a process exits. A turn whose
  * turn() block or spans are still open is not finished yet.
  */
-export function flush(timeoutMs: number = DEFAULT_FLUSH_MS): Promise<boolean> {
+export async function flush(timeoutMs: number = DEFAULT_FLUSH_MS): Promise<boolean> {
   try {
-    return state.active ? state.active.queue.flush(timeoutMs) : Promise.resolve(true);
+    const { active } = state;
+    if (!active) return true;
+    // A block that has just closed hands its turn on one macrotask later; wait that out so the turn is in the queue
+    while (active.processor.closingTurns) await new Promise((resolve) => setImmediate(resolve));
+    return await active.queue.flush(timeoutMs);
   } catch (error) {
     log.error("Emet failed to flush", error);
-    return Promise.resolve(false);
+    return false;
   }
 }
 

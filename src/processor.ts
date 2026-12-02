@@ -41,6 +41,7 @@ export class EmetSpanProcessor implements SpanProcessor, TurnListener {
   private readonly options: ProcessorOptions;
   private live = new Map<number, Live>();
   private spanTurns = new Map<string, number>();
+  private closing = 0;
 
   constructor(options: Partial<ProcessorOptions> & Pick<ProcessorOptions, "onTurn">) {
     this.options = {
@@ -73,8 +74,21 @@ export class EmetSpanProcessor implements SpanProcessor, TurnListener {
   turnClosed(info: TurnInfo): void {
     const live = this.live.get(info.id);
     if (!live) return;
-    live.blockClosed = true;
-    this.emit(this.popIfDone(live));
+    // A framework may start its first span a few microtasks after the call that starts it: streamText() returns at
+    // once. So the close is acted on one macrotask later, and spans started in the turn until then still join it
+    this.closing++;
+    setImmediate(() => {
+      this.closing--;
+      // Given up, or dropped at shutdown, in the meantime
+      if (this.live.get(info.id) !== live) return;
+      live.blockClosed = true;
+      this.emit(this.popIfDone(live));
+    });
+  }
+
+  /** Whether a closed block waits on its grace macrotask; flush() waits that out before it waits for the queue. */
+  get closingTurns(): number {
+    return this.closing;
   }
 
   onStart(span: Span, _parentContext: Context): void {

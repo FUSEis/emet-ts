@@ -334,11 +334,18 @@ describe("report()", () => {
         tracer.startSpan("chat", { attributes: { "gen_ai.operation.name": "chat" } }).end();
         return handle;
       });
+    // The processor hands each closed turn on one macrotask later, as a server between requests
+    const settle = () => new Promise((resolve) => setImmediate(resolve));
     await one();
     // Let the queue take the first turn, so the next thousand fill it
-    await new Promise((resolve) => setImmediate(resolve));
-    for (let i = 0; i < 1000; i++) await one();
+    await settle();
+    await settle();
+    for (let i = 0; i < 1000; i++) {
+      await one();
+      await settle();
+    }
     const dropped = await one();
+    await settle();
     const result = await report(dropped, { timeoutMs: 0 });
     expect([result.status, result.reason, reads]).toEqual(["not_sent", "queue_full", []]);
     expect(logged()).toContain("Emet dropped a turn: 1000 turns are already waiting to be sent");
