@@ -1,0 +1,65 @@
+{
+  "name": "emet-sdk",
+  "version": "0.1.0-dev.0",
+  "description": "Send your AI agent's turns to Emet from the OpenTelemetry GenAI spans it already emits",
+  "license": "Apache-2.0",
+  "author": "FUSE",
+  "homepage": "https://emet.so",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FUSEis/emet-ts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/FUSEis/emet-ts/issues"
+  },
+  "keywords": [
+    "emet",
+    "opentelemetry",
+    "genai",
+    "llm",
+    "agents",
+    "observability",
+    "ai-sdk"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "peerDependencies": {
+    "@opentelemetry/api": ">=1.9.0 <2",
+    "@opentelemetry/sdk-trace-base": "^2.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@opentelemetry/api": "1.9.1",
+    "@opentelemetry/sdk-trace-base": "2.12.0",
+    "@opentelemetry/sdk-trace-node": "2.12.0",
+    "@types/node": "22.20.7",
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
