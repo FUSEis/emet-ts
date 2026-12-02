@@ -2,6 +2,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { ReadableSpan } from "@opentelemetry/sdk-trace-base";
 import { log } from "./log.js";
+import { shared } from "./shared.js";
 
 /** The values a turn() block was given, plus an id unique within the process. */
 export interface TurnInfo {
@@ -39,22 +40,25 @@ export interface TurnListener {
   turnClosed(info: TurnInfo): void;
 }
 
-// The SDK's own store, not OpenTelemetry context or baggage: it works without a context manager and never leaves the process
-const storage = new AsyncLocalStorage<TurnInfo>();
-let lastId = 0;
-// Ids of the turn() blocks still open. The store cannot tell: work started inside a block keeps it after the block closes
-const open = new Set<number>();
-// The processor registers here, so it knows when a block closes even if no span is still open
-const listeners: TurnListener[] = [];
+const state = shared("turn", () => ({
+  // The SDK's own store, not OpenTelemetry context or baggage: it works without a context manager and never leaves
+  // the process
+  storage: new AsyncLocalStorage<TurnInfo>(),
+  lastId: 0,
+  // Ids of the turn() blocks still open. The store cannot tell: work started inside a block keeps it after it closes
+  open: new Set<number>(),
+  // The processor registers here, so it knows when a block closes even if no span is still open
+  listeners: [] as TurnListener[],
+}));
 
-export const currentTurn = (): TurnInfo | undefined => storage.getStore();
-export const isOpen = (info: TurnInfo): boolean => open.has(info.id);
+export const currentTurn = (): TurnInfo | undefined => state.storage.getStore();
+export const isOpen = (info: TurnInfo): boolean => state.open.has(info.id);
 export const addListener = (listener: TurnListener): void => {
-  listeners.push(listener);
+  state.listeners.push(listener);
 };
 export const removeListener = (listener: TurnListener): void => {
-  const index = listeners.indexOf(listener);
-  if (index >= 0) listeners.splice(index, 1);
+  const index = state.listeners.indexOf(listener);
+  if (index >= 0) state.listeners.splice(index, 1);
 };
 
 /** Only the types Id names; any other value, such as a whole model object, counts as missing so the turn is skipped. */
@@ -67,7 +71,8 @@ function text(value: unknown): string {
 }
 
 function notify(event: "turnOpened" | "turnClosed", info: TurnInfo): void {
-  for (const listener of listeners) {
+  // A copy, so a listener that adds or removes one does not change this round
+  for (const listener of [...state.listeners]) {
     try {
       listener[event](info);
     } catch (error) {
@@ -93,24 +98,24 @@ export function turn<T>(values: TurnValues, fn: (sent: TurnInfo) => T): T {
   try {
     const user = text(values?.user);
     info = Object.freeze({
-      id: ++lastId,
+      id: ++state.lastId,
       tenantRef: text(values?.tenantRef),
       conversationId: text(values?.conversationId),
       user: user || null,
     });
   } catch (error) {
     log.error("Emet failed to read a turn's values", error);
-    info = Object.freeze({ id: ++lastId, tenantRef: "", conversationId: "", user: null });
+    info = Object.freeze({ id: ++state.lastId, tenantRef: "", conversationId: "", user: null });
   }
   notify("turnOpened", info);
-  open.add(info.id);
+  state.open.add(info.id);
   const close = () => {
-    open.delete(info.id);
+    state.open.delete(info.id);
     notify("turnClosed", info);
   };
   let result: T;
   try {
-    result = storage.run(info, fn, info);
+    result = state.storage.run(info, fn, info);
   } catch (error) {
     close();
     throw error;

@@ -8,6 +8,7 @@ import { EmetSpanProcessor } from "./processor.js";
 import { SendQueue } from "./queue.js";
 import { Scrubber } from "./redact.js";
 import { type ReportResult, Reports, reportResult } from "./report.js";
+import { shared } from "./shared.js";
 import { DEFAULT_ENDPOINT, ENDPOINT_VARIABLE, resolveEndpoint, Sender } from "./transport.js";
 import { addListener, type CapturedTurn, removeListener, type TurnInfo } from "./turn.js";
 
@@ -31,9 +32,11 @@ interface Active {
   reports: Reports;
 }
 
-let active: Active | undefined;
-let saidOff = false;
-let saidBadEndpoint = false;
+const state = shared("configure", () => ({
+  active: undefined as Active | undefined,
+  saidOff: false,
+  saidBadEndpoint: false,
+}));
 
 /** The processor handed out while Emet is off: it does nothing, so the app's setup does not change shape. */
 class OffProcessor implements SpanProcessor {
@@ -135,15 +138,15 @@ export function configure(options: ConfigureOptions = {}): SpanProcessor {
   const { endpoint, serviceName, onDelivery } = options;
   // An explicit bad endpoint throws here, before anything is installed
   let [origin, source] = endpoint === undefined ? [DEFAULT_ENDPOINT, ""] : resolveEndpoint(endpoint, undefined);
-  if (active) return active.processor;
+  if (state.active) return state.active.processor;
   try {
     if (endpoint === undefined) {
       try {
         [origin, source] = resolveEndpoint(undefined, process.env[ENDPOINT_VARIABLE]);
       } catch {
         // The value is not logged: a URL can carry credentials
-        if (!saidBadEndpoint) {
-          saidBadEndpoint = true;
+        if (!state.saidBadEndpoint) {
+          state.saidBadEndpoint = true;
           log.error(
             `Emet is off: ${ENDPOINT_VARIABLE} is not https://app.emet.so or a localhost address. ` +
               "Unset it, or set it to your local Emet, such as http://localhost:8000.",
@@ -154,8 +157,8 @@ export function configure(options: ConfigureOptions = {}): SpanProcessor {
     }
     const key = (process.env[KEY_VARIABLE] ?? "").trim();
     if (!key) {
-      if (!saidOff) {
-        saidOff = true;
+      if (!state.saidOff) {
+        state.saidOff = true;
         log.warn(OFF_MESSAGE);
       }
       return new OffProcessor();
@@ -172,7 +175,7 @@ export function configure(options: ConfigureOptions = {}): SpanProcessor {
       },
     });
     addListener(processor);
-    active = { processor, queue, reports };
+    state.active = { processor, queue, reports };
     if (origin !== DEFAULT_ENDPOINT) {
       // A local endpoint left in a deployed app would lose every turn as unreachable
       log.warn(`Emet sends turns to ${origin}, not production (set by ${source}). Remove it to send to production.`);
@@ -191,7 +194,7 @@ export function configure(options: ConfigureOptions = {}): SpanProcessor {
  */
 export function flush(timeoutMs: number = DEFAULT_FLUSH_MS): Promise<boolean> {
   try {
-    return active ? active.queue.flush(timeoutMs) : Promise.resolve(true);
+    return state.active ? state.active.queue.flush(timeoutMs) : Promise.resolve(true);
   } catch (error) {
     log.error("Emet failed to flush", error);
     return Promise.resolve(false);
@@ -213,6 +216,7 @@ export interface ReportOptions {
  */
 export async function report(turn: TurnInfo | string, options: ReportOptions): Promise<ReportResult> {
   try {
+    const { active } = state;
     if (!active) return reportResult("not_sent", "emet_off");
     // Called from onDelivery: waiting here would hold up every turn still to be sent
     if (active.queue.inDelivery()) return reportResult("unavailable", "sdk_thread");
@@ -225,8 +229,8 @@ export async function report(turn: TurnInfo | string, options: ReportOptions): P
 
 /** Forgets the configured state. Tests only. */
 export function resetForTests(): void {
-  if (active) removeListener(active.processor);
-  active = undefined;
-  saidOff = false;
-  saidBadEndpoint = false;
+  if (state.active) removeListener(state.active.processor);
+  state.active = undefined;
+  state.saidOff = false;
+  state.saidBadEndpoint = false;
 }
