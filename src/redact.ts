@@ -3,16 +3,21 @@
  * Emet uses elsewhere. Python's \b, \s and \d are Unicode-aware and JavaScript's are not, so they are spelled out.
  */
 import { createHash } from "node:crypto";
+import { isRawJson } from "./json.js";
 
 // Python's \w in a str pattern: letters, numbers and the underscore
 const WORD = String.raw`[\p{L}\p{N}_]`;
 // Python's \b: a word character on exactly one side
 const B = `(?:(?<=${WORD})(?!${WORD})|(?<!${WORD})(?=${WORD}))`;
 // Python's \s: what str.isspace() accepts
-const SPACE_CHARS = String.raw`\t\n\v\f\r\x1c-\x20\x85\xa0  -     　`;
+const SPACE_CHARS = String.raw`\t\n\v\f\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000`;
 const S = `[${SPACE_CHARS}]`;
 const SPACES = new RegExp(`${S}+`, "gu");
 const EDGE_SPACES = new RegExp(`^${S}+|${S}+$`, "gu");
+const TRAILING_SPACES = new RegExp(`${S}+$`, "u");
+
+/** Python's str.rstrip(): drops trailing whitespace as str.isspace() defines it. */
+export const pythonRstrip = (text: string): string => text.replace(TRAILING_SPACES, "");
 
 const pattern = (source: string, flags = "") => new RegExp(source, `gu${flags}`);
 
@@ -85,7 +90,7 @@ export function redact(text: string, secrets: readonly string[] = []): [string, 
 
 /** Drops NUL characters and replaces lone surrogates, both of which Emet rejects. */
 export function cleanText(text: string): string {
-  return text.replaceAll("\0", "").replace(LONE_SURROGATE, "�");
+  return text.replaceAll("\0", "").replace(LONE_SURROGATE, "\ufffd");
 }
 
 /** Decodes base64 as Python's b64decode(validate=True) does, or returns null where it would raise. */
@@ -123,6 +128,8 @@ export class Scrubber {
     if (typeof value === "string") return this.text(value);
     if (typeof value === "number") return Number.isFinite(value) ? value : null;
     if (Array.isArray(value)) return value.map((item) => this.value(item));
+    // An integer kept with all its digits is a number, not an object
+    if (isRawJson(value)) return value;
     if (value !== null && typeof value === "object") {
       // fromEntries defines own properties, so a key such as __proto__ stays data
       return Object.fromEntries(

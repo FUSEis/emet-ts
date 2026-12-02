@@ -89,3 +89,8 @@ function toSpan(record: SpanRecord): ReadableSpan {
     droppedLinksCount: 0,
   };
 }
+
+/** Reads a fixture file as JSON, such as the envelope a spans fixture must build. */
+export function readFixture(name: string, suffix: string): unknown {
+  return JSON.parse(readFileSync(fixturePath(`${name}.${suffix}.json`), "utf8"));
+}
