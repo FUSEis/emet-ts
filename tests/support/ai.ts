@@ -2,7 +2,7 @@
 import { OpenTelemetry } from "@ai-sdk/otel";
 import { InMemorySpanExporter, SimpleSpanProcessor, type SpanProcessor } from "@opentelemetry/sdk-trace-base";
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node";
-import { registerTelemetry, tool } from "ai";
+import { registerTelemetry, simulateReadableStream, tool } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { z } from "zod";
 
@@ -48,3 +48,21 @@ export const weather = tool({
   inputSchema: z.object({ city: z.string() }),
   execute: async ({ city }) => ({ city, celsius: 4 }),
 });
+
+/** A model that streams a short answer. */
+export function streamingModel() {
+  return new MockLanguageModelV4({
+    doStream: async () => ({
+      stream: simulateReadableStream({
+        chunkDelayInMs: 1,
+        chunks: [
+          { type: "text-start", id: "text-1" },
+          { type: "text-delta", id: "text-1", delta: "Paid search " },
+          { type: "text-delta", id: "text-1", delta: "is up 4%." },
+          { type: "text-end", id: "text-1" },
+          { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage: usage(90, 7) },
+        ],
+      }),
+    }),
+  });
+}

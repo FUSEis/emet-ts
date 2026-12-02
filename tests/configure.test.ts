@@ -315,6 +315,37 @@ describe("report()", () => {
     expect([result.status, result.reason]).toEqual(["not_sent", "sdk_error"]);
   });
 
+  test("on a turn dropped at a full queue does not wait", async () => {
+    // The first send never answers, so every later turn waits in the queue until it is full
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const reads: Posted[] = [];
+    stubEmet([], { reads });
+    const accept = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      await held;
+      return accept(url, init);
+    });
+    const tracer = tracerWith();
+    const one = () =>
+      turn({ tenantRef: "team", conversationId: "thread-1" }, async (handle) => {
+        tracer.startSpan("chat", { attributes: { "gen_ai.operation.name": "chat" } }).end();
+        return handle;
+      });
+    await one();
+    // Let the queue take the first turn, so the next thousand fill it
+    await new Promise((resolve) => setImmediate(resolve));
+    for (let i = 0; i < 1000; i++) await one();
+    const dropped = await one();
+    const result = await report(dropped, { timeoutMs: 0 });
+    expect([result.status, result.reason, reads]).toEqual(["not_sent", "queue_full", []]);
+    expect(logged()).toContain("Emet dropped a turn: 1000 turns are already waiting to be sent");
+    release();
+    expect(await flush(10_000)).toBe(true);
+  });
+
   test("without a key says Emet is off", async () => {
     vi.stubEnv("EMET_APPLICATION_KEY", "");
     const reads: Posted[] = [];
