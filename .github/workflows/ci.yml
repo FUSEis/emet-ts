@@ -86,9 +86,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # The newest trace SDK and AI SDK; @opentelemetry/api and resources follow what the trace SDK accepts, not their own
+      # latest tags, which can run ahead of it (resources 3.1.2 needs api 1.10, sdk-trace-base 2.12.0 refuses it)
       - run: >-
-          npm install --no-save ai@latest @ai-sdk/otel@latest @opentelemetry/api@latest
-          @opentelemetry/sdk-trace-base@latest @opentelemetry/sdk-trace-node@latest @opentelemetry/resources@latest
+          npm install --no-save ai@latest @ai-sdk/otel@latest
+          @opentelemetry/sdk-trace-base@latest @opentelemetry/sdk-trace-node@latest
       - run: npm ls --depth=0 ai @ai-sdk/otel @opentelemetry/api @opentelemetry/sdk-trace-base || true
       - run: npx vitest run
 
