@@ -1,6 +1,6 @@
 {
   "name": "emet-sdk",
-  "version": "0.1.0-dev.0",
+  "version": "0.1.0",
   "description": "Send your AI agent's turns to Emet from the OpenTelemetry GenAI spans it already emits",
   "license": "Apache-2.0",
   "author": "FUSE",
