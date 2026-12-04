@@ -29,7 +29,10 @@ jobs:
       - run: npm ci
       - run: npm run check
       - name: Pack once
-        run: npm pack --pack-destination dist-package
+        # npm pack writes into the destination folder but does not create it
+        run: |
+          mkdir dist-package
+          npm pack --pack-destination dist-package
       - name: Install the package in a clean folder and import it
         run: scripts/test-package.sh dist-package/emet-sdk-*.tgz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
