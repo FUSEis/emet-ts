@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
 ### Added
 
 - The first release of the Emet SDK for TypeScript, the counterpart of the [Python SDK](https://github.com/FUSEis/emet-py). It reads the OpenTelemetry GenAI spans of the AI SDK 7 with `@ai-sdk/otel`, and of any framework that follows the GenAI conventions, and sends each turn to Emet in the same envelope the Python SDK sends.
@@ -13,3 +15,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - `report()` reads Emet's report on a turn back into your app. It never rejects.
 - `writeDeliveryFile()` saves each turn's delivery result for `emet-cli check --last`.
 - A Next.js example in `examples/nextjs-ai-sdk`.
+
+[Unreleased]: https://github.com/FUSEis/emet-ts/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/FUSEis/emet-ts/releases/tag/v0.1.0

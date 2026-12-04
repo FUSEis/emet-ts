@@ -62,6 +62,10 @@ jobs:
           name: package
           path: dist-package/
       - name: Publish with provenance
+        env:
+          # Only for the first publish: npm can name a trusted publisher only for a package that exists. Once it is set,
+          # delete the release environment's NPM_TOKEN secret and this line; npm then authenticates through OIDC
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           tarball="$(ls dist-package/emet-sdk-*.tgz)"
           version="$(tar -xzOf "$tarball" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')"
