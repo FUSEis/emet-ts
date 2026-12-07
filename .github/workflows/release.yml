@@ -70,7 +70,8 @@ jobs:
           # delete the release environment's NPM_TOKEN secret and this line; npm then authenticates through OIDC
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          tarball="$(ls dist-package/emet-sdk-*.tgz)"
+          # ./ makes it a file: npm reads a bare dist-package/x.tgz as a GitHub user/repo
+          tarball="$(ls ./dist-package/emet-sdk-*.tgz)"
           version="$(tar -xzOf "$tarball" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')"
           # A prerelease, such as 0.2.0-rc.1, never becomes latest
           case "$version" in *-*) tag="next" ;; *) tag="latest" ;; esac
