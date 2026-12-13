@@ -21,7 +21,7 @@ body:
     id: delivery
     attributes:
       label: Delivery result
-      description: The contents of your delivery file or onDelivery result, if you have one. It holds no content or keys, but it names your tools; replace any name you cannot share.
+      description: The contents of your delivery file or onDelivery result, if you have one. It holds no content or keys, but it carries your trace and conversation ids and names your tools. Replace trace_id, trace and conversation with made-up values, and any tool name you cannot share.
       render: json
   - type: input
     id: versions
