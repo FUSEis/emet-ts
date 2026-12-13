@@ -8,20 +8,20 @@
     "start": "next start --port 3001"
   },
   "dependencies": {
-    "@ai-sdk/otel": "^1.0.187",
-    "@opentelemetry/api": "^1.9.1",
+    "@ai-sdk/otel": "^1.0.194",
+    "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/sdk-trace-node": "^2.12.0",
     "ai": "^7.0.187",
     "emet-sdk": "file:../..",
-    "next": "^16.5.0",
+    "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.1.0"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "typescript": "^5.9.0"
+    "typescript": "^7.0.2"
   }
 }
