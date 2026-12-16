@@ -113,6 +113,8 @@ Each mirrors a Python module, so a change to one SDK is easy to carry to the oth
 | `processor.ts` | `_processor.py` | Collects each turn's spans. Caps: 1000 live turns, 2000 spans per turn, 10 minutes. |
 | `ids.ts` | `_ids.py` | Identifiers Emet accepts: unchanged, or a readable prefix and 16 hex of SHA-256. |
 | `redact.ts` | `_redact.py` | Secret patterns, sensitive keys, media descriptors, text cleanup. |
+| `masking.ts`, `terms.ts` | `_masking.py` | The customer's masking rules, the manifest and the `EMET_HIDE_*` variables; finding names in text. |
+| `hiding.ts` | `_hiding.py` | Withholding tool data and user text in every copy a turn carries. |
 | `envelope.ts` | `_envelope.py` | GenAI spans to the v1 envelope. |
 | `transport.ts` | `_transport.py` | Endpoint check, batching, ordered sending, retries, the stop rule. |
 | `delivery.ts` | `_delivery.py` | The delivery result, `captured()`, `writeDeliveryFile()`. |
@@ -131,6 +133,7 @@ Each mirrors a Python module, so a change to one SDK is easy to carry to the oth
 - **One `report()`**, asynchronous. Called from inside `onDelivery`, it answers `unavailable` with `sdk_thread`, as Python does, so a callback cannot hold up the queue.
 - **The AI SDK's step span is mapped.** `@ai-sdk/otel` 1.0 marks step spans with `gen_ai.operation.name: "agent_step"`, which is not in the Python table and would land on `unknown`. This SDK maps it to `step`, the kind `otel-mapping.md` assigns to the AI SDK 7 step. See Decided.
 - **Stack traces.** Python cuts an error message at `Traceback (most recent call last)`. This SDK also cuts at the first line of a JavaScript stack (a newline followed by `    at `).
+- **Masking.** `mask` may be asynchronous, and is given up after 30 seconds. `patterns` takes JavaScript regular expressions, with their own `\d`, `\w` and `$`. A float that holds a whole number reads as an integer, so a pattern never sees its `.0`. The turn span's attributes make room for the manifest, and pattern names too long for it are refused at startup; in emet-py the manifest can take the span past Emet's limit.
 - **`User-Agent` and SDK name** are `emet-sdk-js`. See Decided.
 
 ### Parity hazards

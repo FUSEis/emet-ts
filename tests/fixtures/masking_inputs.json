@@ -1,0 +1,315 @@
+{
+ "key": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+ "service_name": "acme-reports",
+ "rules": {
+  "terms": {
+   "terms": {
+    "acme": [
+     "Acme",
+     "Acme Corp",
+     "ACME"
+    ],
+    "globex": [
+     "Globex",
+     "Globex Inc"
+    ]
+   }
+  },
+  "names": {
+   "terms": {
+    "p": [
+     "Pinnacle"
+    ],
+    "s": [
+     "Sterling"
+    ],
+    "sg": [
+     "Soci\u00e9t\u00e9 G\u00e9n\u00e9rale"
+    ],
+    "n": [
+     "Nestle"
+    ],
+    "r": [
+     "Ros\u00e9"
+    ],
+    "loreal": [
+     "L'Oreal"
+    ],
+    "strasse": [
+     "Stra\u00dfe AG"
+    ],
+    "sis": [
+     "\u03a3\u03af\u03c3\u03c5\u03c6\u03bf\u03c2"
+    ],
+    "hi": [
+     "\u0939\u093f\u0928\u094d\u0926\u0940"
+    ],
+    "kepco": [
+     "\ud55c\uad6d\uc804\ub825"
+    ],
+    "3m": [
+     "3M"
+    ],
+    "initech": [
+     "Initech Co.",
+     "Acme Inc."
+    ],
+    "syntax": [
+     "a+b (c)",
+     "C++ Labs"
+    ],
+    "\u0130STANBUL": [
+     "\u0130STANBUL"
+    ]
+   }
+  },
+  "longest": {
+   "terms": {
+    "acme": [
+     "Acme"
+    ],
+    "acme bank": [
+     "Acme Bank"
+    ],
+    "target": [
+     "Target"
+    ],
+    "target media": [
+     "Target Media"
+    ]
+   }
+  },
+  "email": {
+   "pii": [
+    "email"
+   ]
+  },
+  "patterns": {
+   "patterns": {
+    "client_id": "CL-\\d{6}",
+    "card": "\\d{4}(?: \\d{4}){3}",
+    "acct": "^\\d{8}$"
+   },
+   "pii": [
+    "email"
+   ]
+  },
+  "fields": {
+   "fields": [
+    "account_number",
+    "SSN"
+   ]
+  },
+  "everything": {
+   "hide": [
+    "tool_results"
+   ],
+   "terms": {
+    "acme": [
+     "Acme"
+    ],
+    "paid": [
+     "paid search"
+    ]
+   },
+   "pii": [
+    "email"
+   ],
+   "fields": [
+    "channel"
+   ],
+   "patterns": {
+    "amount": "48210\\.55"
+   }
+  },
+  "hide_all": {
+   "hide": [
+    "tool_arguments",
+    "tool_results",
+    "retrieval_documents",
+    "user_messages",
+    "user"
+   ]
+  },
+  "hide_arguments": {
+   "hide": [
+    "tool_arguments"
+   ]
+  },
+  "hide_one_tool": {
+   "hide_tools": [
+    "get_spend",
+    "broken",
+    "never_called"
+   ]
+  }
+ },
+ "text": {
+  "terms": [
+   "Acme Corp and ACME and acme's  team and Acme   Corp",
+   "Acme CTR 2.1%, Globex CTR 3.4%",
+   "Globex's CTR was 2.1%",
+   "see acme-prod-01, https://acme.com/report and ops@acme.example. Acme.",
+   "Acme_Holiday_2026 campaign",
+   "{\"acme_spend\": 5}",
+   "#acme_renewals and campaign_acme_q4",
+   "acme-corp and acme_corp and acme%20corp",
+   "Acme/Globex",
+   "Acme-Globex merger",
+   "acme.com/reports/2026-12-04",
+   "Acme2026 launch",
+   "acme24_bf",
+   "Q4Acme spend",
+   "Acmeco and Globexian",
+   "Acme spend 48210.55 USD on 2026-11-03, CTR 2.1%",
+   "x\\nAcme and \\tGlobex and \\zAcme",
+   "Acme\u00a0Corp",
+   "Acme\tCorp",
+   "Acme\nCorp",
+   "Acme. Corp",
+   "Acme.Corp",
+   "Acme--Corp",
+   "Acme \u2014 Corp",
+   "\u4e2dAcme",
+   "Acme\u00b2",
+   "\u216bAcme",
+   "Acme\u0663",
+   "",
+   "\ud83d\ude00Acme\ud83d\ude00 Globex\u00e9",
+   "\ud83d\ude00Acme\ud83d\ude00 Globex \u00e9",
+   "ACME\u0301",
+   "A\u0301cme",
+   "\uff21\uff43\uff4d\uff45 wide",
+   "AcmeGlobex",
+   "acme$& $1 Globex"
+  ],
+  "names": [
+   "P\u0130NNACLE",
+   "P\u0131nnacle",
+   "pinnacle",
+   "\u017fterling",
+   "STERLING",
+   "Soci\u00e9t\u00e9 G\u00e9n\u00e9rale",
+   "Socie\u0301te\u0301 Ge\u0301ne\u0301rale",
+   "NESTL\u00c9",
+   "Nestle\u0301",
+   "Nestle",
+   "CTR rose 12% and Ros\u00e9 spend",
+   "ROSE\u0301 and ROS\u00c9 and rose\u0301",
+   "L\u2019Oreal spend",
+   "L\u2019Or\u00e9al",
+   "l'oreal",
+   "Stra\u00dfe AG",
+   "STRASSE AG",
+   "stra\u1e9ee ag",
+   "\u03a3\u03af\u03c3\u03c5\u03c6\u03bf\u03c2",
+   "\u03a3\u038a\u03a3\u03a5\u03a6\u039f\u03a3",
+   "\u0939\u093f\u0928\u094d\u0926\u0940",
+   "\u0939\u0940\u0928\u094d\u0926\u0940",
+   "\ud55c\uad6d\uc804\ub825",
+   "\u1112\u1161\u11ab\uad6d\uc804\ub825",
+   "13M impressions and 3M spend",
+   "3M2026 and 23M and 3M",
+   "Initech Co. spend and Acme Inc. and initech co",
+   "a+b (c) deal",
+   "C++ Labs"
+  ],
+  "longest": [
+   "Acme-Bank and Acme",
+   "Spend for Target. Media costs rose 4%.",
+   "Top client: Target.\nMedia fees were flat.",
+   "target.media and Target Media"
+  ],
+  "email": [
+   "mail ada@acme.example now",
+   "spend 48210.55 USD",
+   "impressions 1,204,550 and clicks 38,112",
+   "on 2026-11-03 10:30 and 11/03/2026",
+   "trace 01a17f7e-d244-7192-8444-d31616de69a6",
+   "user@ and @handle",
+   "\u00e9ada@acme.example",
+   "ada@acme.example\u00e9",
+   "x ada.b+c@mail.acme.example, bob@a.co.",
+   "ada@acme.example_x"
+  ],
+  "patterns": [
+   "CL-123456 and ada@acme.example",
+   "card 4111 1111 1111 1111?",
+   "CL-12345"
+  ]
+ },
+ "scrub": {
+  "fields": [
+   {
+    "Account_Number": 99812,
+    "spend": 120.5
+   },
+   "[{\"Account_Number\": 99812, \"spend\": 120.5}]",
+   {
+    "ssn": null,
+    "nested": [
+     {
+      "ssn": {
+       "a": 1
+      }
+     }
+    ]
+   },
+   "[not json",
+   "{also not",
+   "plain text",
+   "[1, 2]",
+   "[{\"spend\": 0.10, \"cpm\": 1E3}]",
+   "[{\"ssn\": 1, \"ratio\": NaN, \"note\": \"NaN stays\"}]",
+   "[{\"ratio\": -Infinity}]"
+  ],
+  "patterns": [
+   {
+    "account": 12345678,
+    "card": 4111111111111111,
+    "spend": 48210,
+    "long": 123456789,
+    "big": 12345678901234567890
+   },
+   12345678,
+   [
+    true,
+    null,
+    12345678
+   ]
+  ],
+  "terms": [
+   "[\"Notes:\\nAcme renewed\"]",
+   "\"Notes:\\nAcme\"",
+   "\"[\\\"\\\\nAcme\\\"]\"",
+   "{\"note\": \"0\\nAcme\"}\n{\"note\": \"1\\nAcme\"}",
+   {
+    "acme_ssn": "Globex",
+    "password": "hunter2"
+   },
+   "\"Acme\"",
+   " {\"a\": \"Acme\"}",
+   {
+    "acme": 1,
+    "n": {
+     "k": [
+      "Globex Inc",
+      2
+     ]
+    }
+   }
+  ]
+ },
+ "fixtures": [
+  "pydantic_ai_tool_turn",
+  "pydantic_ai_failed_tool"
+ ],
+ "envelopes": [
+  "terms",
+  "everything",
+  "hide_all",
+  "hide_arguments",
+  "hide_one_tool",
+  "email"
+ ]
+}

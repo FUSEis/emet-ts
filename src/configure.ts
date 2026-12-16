@@ -2,11 +2,12 @@
 import type { Context } from "@opentelemetry/api";
 import type { ReadableSpan, Span, SpanProcessor } from "@opentelemetry/sdk-trace-base";
 import { captured, type DeliveryResult, newResult } from "./delivery.js";
-import { buildEnvelope, TurnSkipped } from "./envelope.js";
+import { buildEnvelope, type Envelope, TurnSkipped } from "./envelope.js";
+import { isObject } from "./json.js";
 import { log } from "./log.js";
+import { fromEnvironment, type Redaction } from "./masking.js";
 import { EmetSpanProcessor } from "./processor.js";
 import { SendQueue } from "./queue.js";
-import { Scrubber } from "./redact.js";
 import { type ReportResult, Reports, reportResult } from "./report.js";
 import { shared } from "./shared.js";
 import { DEFAULT_ENDPOINT, ENDPOINT_VARIABLE, resolveEndpoint, Sender } from "./transport.js";
@@ -19,6 +20,8 @@ const NO_EVIDENCE =
   "check they emit execute_tool spans; if its context is in the prompt, send it as a retrieval span: " +
   "https://github.com/FUSEis/emet-ts#send-context-from-the-prompt-as-evidence";
 export const DEFAULT_FLUSH_MS = 10_000;
+// One mask() that never settles would hold up every turn behind it
+export const MASK_TIMEOUT_MS = 30_000;
 
 export interface ConfigureOptions {
   /** Names the app in Emet */
@@ -27,6 +30,8 @@ export interface ConfigureOptions {
   onDelivery?: (result: DeliveryResult) => void;
   /** For testing against Emet on this machine; without it, EMET_ENDPOINT is used, then production */
   endpoint?: string;
+  /** Masks your own data before it is sent, on top of the secret redaction every turn gets */
+  redaction?: Redaction;
 }
 
 /** What turns go through once Emet is on. */
@@ -61,8 +66,10 @@ class Pipeline {
     private readonly serviceName: string | undefined,
     private readonly onDelivery: ((result: DeliveryResult) => void) | undefined,
     private readonly settled: (turnId: number, result: DeliveryResult | null) => void,
+    private readonly redaction: Redaction | undefined,
   ) {
-    this.secrets = [key];
+    const maskingKey = redaction?.key?.toString("utf8");
+    this.secrets = maskingKey ? [key, maskingKey] : [key];
   }
 
   handle = async (turn: CapturedTurn): Promise<DeliveryResult> => {
@@ -77,15 +84,44 @@ class Pipeline {
   };
 
   private async send(turn: CapturedTurn): Promise<DeliveryResult> {
-    let envelope: ReturnType<typeof buildEnvelope>;
+    let envelope: Envelope;
     try {
-      envelope = buildEnvelope(turn, this.secrets);
+      envelope = buildEnvelope(turn, this.secrets, this.redaction, this.serviceName);
     } catch (error) {
       if (error instanceof TurnSkipped) return newResult("skipped", error.reason);
       throw error;
     }
-    if (this.serviceName) envelope.resource["service.name"] = new Scrubber(this.secrets).text(this.serviceName);
+    if (this.redaction?.mask) {
+      const masked = await this.masked(envelope, this.redaction.mask);
+      if (!masked) return newResult("skipped", "mask_failed");
+      envelope = masked;
+    }
     return this.sender.send(envelope);
+  }
+
+  /** What the customer's function returned, or null when the turn must not be sent. */
+  private async masked(envelope: Envelope, mask: NonNullable<Redaction["mask"]>): Promise<Envelope | null> {
+    // Read first: the function may change the envelope it is given
+    const keys = Object.keys(envelope);
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      const late = new Promise<never>((_resolve, reject) => {
+        const error = Object.assign(new Error("mask timed out"), { name: "TimeoutError" });
+        timer = setTimeout(() => reject(error), MASK_TIMEOUT_MS);
+      });
+      const masked: unknown = await Promise.race([mask(envelope), late]);
+      if (isObject(masked) && Array.isArray(masked.spans) && keys.every((key) => key in masked)) {
+        return masked as unknown as Envelope;
+      }
+      log.warn("Emet's mask function did not return the envelope; the turn was not sent");
+    } catch (error) {
+      // Only the kind of error: its message may hold the data being masked
+      const name = error instanceof Error ? error.name : typeof error;
+      log.warn(`Emet's mask function failed with ${name}; the turn was not sent`);
+    } finally {
+      clearTimeout(timer);
+    }
+    return null;
   }
 
   deliver = (result: DeliveryResult): void => {
@@ -138,13 +174,21 @@ class Pipeline {
  * Reads the key from EMET_APPLICATION_KEY. Without it, or with an EMET_ENDPOINT that is not production or localhost,
  * it logs once and returns a processor that does nothing. The first call that turns Emet on sets it up; later calls
  * return the same processor. An explicit endpoint that is not production or localhost throws TypeError, as a typo in
- * code should.
+ * code should. redaction masks what leaves the process; the EMET_HIDE_* variables can add hiding to it, and one that
+ * cannot be read turns Emet off rather than send what it meant to hide.
  */
 export function configure(options: ConfigureOptions = {}): SpanProcessor {
   const { endpoint, serviceName, onDelivery } = options;
   // An explicit bad endpoint throws here, before anything is installed
   let [origin, source] = endpoint === undefined ? [DEFAULT_ENDPOINT, ""] : resolveEndpoint(endpoint, undefined);
   if (state.active) return state.active.processor;
+  let redaction: Redaction | undefined;
+  try {
+    redaction = fromEnvironment(options.redaction);
+  } catch (error) {
+    log.error(`Emet is off: ${(error as Error).message}`);
+    return new OffProcessor();
+  }
   try {
     if (endpoint === undefined) {
       try {
@@ -172,7 +216,7 @@ export function configure(options: ConfigureOptions = {}): SpanProcessor {
     const reports = new Reports(origin, key);
     // Every turn's result is recorded once known, sent or not, so report() never waits for a turn that is gone
     const settled = (turnId: number, result: DeliveryResult | null) => reports.record(turnId, result);
-    const pipeline = new Pipeline(new Sender(origin, key), origin, key, serviceName, onDelivery, settled);
+    const pipeline = new Pipeline(new Sender(origin, key), origin, key, serviceName, onDelivery, settled, redaction);
     const queue = new SendQueue(pipeline.handle, pipeline.deliver);
     const processor = new EmetSpanProcessor({
       onTurn: (turn) => {

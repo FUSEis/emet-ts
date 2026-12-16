@@ -2,7 +2,7 @@
 
 Every test in emet-py's `test_turn`, `test_envelope`, `test_transport`, `test_delivery`, `test_worker`, `test_report` and `test_configure` (at commit 2618e0b) has a counterpart here, under the same name where the behavior is the same, except the ones below. Each has a reason it does not apply to the JavaScript SDK.
 
-The SDK tests emet-py added in #33 (commit db2bad1) are ported too. The masking tests it added in #30 (commit 87e646e) are not: this SDK has no `redaction` option yet.
+The SDK tests emet-py added in #33 (commit db2bad1) are ported too, and so is `test_masking` with the masking tests of `test_configure` from #30 (commit 87e646e). `tests/fixtures/masking_vectors.json` holds what emet-py itself returns for the texts, values and whole envelopes those tests cover and more; some ported tests are only there, as vectors.
 
 | emet-py test | Why it has no counterpart |
 |---|---|
@@ -21,3 +21,4 @@ The SDK tests emet-py added in #33 (commit db2bad1) are ported too. The masking 
 | `test_report`: `test_the_trace_id_is_sent_in_one_form` with a `UUID` object | JavaScript has no UUID type; every string form Python's `UUID()` reads is tested. |
 | `test_report`: `test_the_retry_after_header_is_read_in_any_case` | `fetch` gives header names in lower case, and the transport keeps them so. Tested where it happens: `tests/transport.test.ts`, "gets with headers and never follows a redirect", reads a `Retry-After` header sent in mixed case. |
 | `test_transport` and `test_report`: the `urllib.error.URLError`, `ConnectionResetError` and `http.client.IncompleteRead` cases | These are urllib's failures. The same outcomes are tested with `fetch`'s: a `TimeoutError`, an undici connect timeout, and the `TypeError` it rejects with when a connection fails or closes mid-response. |
+| `test_masking`: the float in `test_floats_escaped_strings_and_numeric_terms_are_masked` | JavaScript reads `4111111111111111.0` as an integer, so a pattern that ends in `\.0` has nothing to match. The escaped string and the numeric term are tested. |
