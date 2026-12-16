@@ -2,6 +2,8 @@
 
 Every test in emet-py's `test_turn`, `test_envelope`, `test_transport`, `test_delivery`, `test_worker`, `test_report` and `test_configure` (at commit 2618e0b) has a counterpart here, under the same name where the behavior is the same, except the ones below. Each has a reason it does not apply to the JavaScript SDK.
 
+The SDK tests emet-py added in #33 (commit db2bad1) are ported too. The masking tests it added in #30 (commit 87e646e) are not: this SDK has no `redaction` option yet.
+
 | emet-py test | Why it has no counterpart |
 |---|---|
 | `test_turn`: `test_turn_as_a_decorator`, `test_turn_as_an_async_decorator` | `turn()` takes a callback; there is no decorator form. The callback's sync and async returns are tested in `tests/turn.test.ts`. |

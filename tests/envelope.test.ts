@@ -203,6 +203,24 @@ test("several agent runs fold into one turn", () => {
   expect(first?.ended_at).toBe(second?.ended_at);
 });
 
+test("a retrieval opened before the agent leaves the agent as the turn", () => {
+  const documents = JSON.stringify([{ id: "policy", content: `Refunds within 30 days. sk-ant-${"ab12".repeat(6)}` }]);
+  const envelope = buildEnvelope(
+    turnOf([
+      span(1, null, "retrieval", op("retrieval", { "gen_ai.retrieval.documents": documents }), { start: 0, end: 1 }),
+      span(2, null, "invoke_agent", op("invoke_agent", { "session.id": "s-1" }), { start: 2, end: 9 }),
+      span(3, 2, "chat", op("chat"), { start: 3, end: 8 }),
+    ]),
+  );
+  const { invoke_agent: agent, retrieval } = byName(envelope);
+  expect(envelope.session_ref).toBe("s-1");
+  expect(envelope.trace_id.endsWith(`-${agent?.span_id}`)).toBe(true);
+  expect([agent?.kind, retrieval?.kind, retrieval?.parent_span_id]).toEqual(["turn", "retrieval", agent?.span_id]);
+  expect(retrieval?.payload?.documents).toMatchObject([{ id: "policy" }]);
+  expect(agent?.attributes?.["emet.redactions"]).toBe(1);
+  expect(retrieval?.attributes ?? {}).not.toHaveProperty("emet.redactions");
+});
+
 describe("turns Emet cannot take are skipped with a reason", () => {
   test("a turn with no GenAI span", () => {
     expect(skipReason(() => buildEnvelope(turnOf([span(1, null, "POST /chat")])))).toBe("no_genai_spans");

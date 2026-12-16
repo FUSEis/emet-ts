@@ -23,7 +23,7 @@ your app ── turn() ──┐
 `envelope.ts` maps the GenAI spans onto Emet's v1 envelope, following the OpenTelemetry GenAI semantic conventions. It is a port of emet-py's `_envelope.py`, and builds the same bytes from the same spans.
 
 - **Only GenAI spans are kept**: those with a `gen_ai.operation.name`. A kept span whose parent was dropped reattaches to its nearest kept ancestor.
-- **The agent span becomes the turn.** When the top of the tree is a bare model or tool call, a synthetic turn span is added above it, so its content is kept. The turn runs from the first span's start to the last span's end.
+- **The agent span becomes the turn**, even when another span, such as a retrieval, was opened before it. When the top of the tree is a bare model or tool call, a synthetic turn span is added above it, so its content is kept. The turn runs from the first span's start to the last span's end.
 - **The AI SDK's step span** (`gen_ai.operation.name: agent_step`) lands on the kind `step`.
 - **The final output** is the last model call that finished normally with text and no tool call.
 - **The conversation id comes from `turn()`**, never from the spans.
@@ -45,7 +45,7 @@ The mapping is pinned by fixtures (`tests/fixtures/`). The `pydantic_ai_*` files
 
 ## The delivery result
 
-`delivery.ts` gives every turn one result with a fixed set of keys, the Python SDK's, in snake case: `sent`, `stopped` or `skipped`, the reason, the trace and conversation, counts, and the gaps Emet reported, named by tool. It defines **captured**: sent whole, attributed to a Team, on time, with no gaps. `emet-cli check --last` reads it from the file `writeDeliveryFile()` saves, written to a temporary file in the same folder and renamed, so a reader never sees half a file. The result never holds the key, the tenant, the user or any content.
+`delivery.ts` gives every turn one result with a fixed set of keys, the Python SDK's, in snake case: `sent`, `stopped` or `skipped`, the reason, the trace and conversation, counts, `no_evidence`, and the gaps Emet reported, named by tool. Every judgement in it comes from Emet's answers, so the SDK keeps no copy of Emet's rules; `no_evidence` is read from the last batch's answer, which counts the whole turn. It defines **captured**: sent whole, attributed to a Team, on time, with no gaps. Adding a key is not a `schema_version` bump, since `emet-cli` tolerates missing and unknown keys; removing, renaming or changing the meaning of one is. `emet-cli check --last` reads it from the file `writeDeliveryFile()` saves, written to a temporary file in the same folder and renamed, so a reader never sees half a file. The result never holds the key, the tenant, the user or any content.
 
 ## Reading a report back
 

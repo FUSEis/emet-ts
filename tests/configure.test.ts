@@ -1,7 +1,7 @@
 import { BasicTracerProvider } from "@opentelemetry/sdk-trace-base";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { configure, flush, report, resetForTests } from "../src/configure.js";
-import type { DeliveryResult } from "../src/delivery.js";
+import { captured, type DeliveryResult } from "../src/delivery.js";
 import { turn } from "../src/turn.js";
 import { KEY, type Posted, stubEmet } from "./support/emet.js";
 
@@ -140,6 +140,25 @@ test("problems are logged when the outcome changes", async () => {
   expect(logged()).toContain("missing_tool_results: y");
   expect(logged()).toContain("stopped sending turn");
   expect(logged()).toContain("http_4xx (permission_denied)");
+});
+
+test("a conversation without evidence is logged with both fixes", async () => {
+  const answer = () => ({ status: 202, body: { accepted: 2, gaps: {}, no_evidence: true } });
+  stubEmet([answer, answer]);
+  const results: DeliveryResult[] = [];
+  const tracer = tracerWith({ onDelivery: (r) => results.push(r) });
+  await chatTurn(tracer);
+  await chatTurn(tracer);
+  expect(await flush(5000)).toBe(true);
+  expect(results.map((r) => [r.no_evidence, captured(r)])).toEqual([
+    [true, true],
+    [true, true],
+  ]);
+  // Logged when the outcome changes, like any other problem
+  expect(logged().match(/cannot check it/g)).toHaveLength(1);
+  expect(logged()).toContain("execute_tool");
+  expect(logged()).toContain("retrieval span");
+  expect(logged()).not.toContain("Emet captured turn");
 });
 
 test("a failure while building a turn is reported as sdk_error and the queue goes on", async () => {

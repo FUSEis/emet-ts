@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Delivery results carry `no_evidence`, as Emet reports it: true when the turn's conversation has no tool result or retrieved document, so Emet cannot check its answers. The SDK logs it with the turn's other problems. What counts as captured is unchanged. An Emet that does not report it leaves it false.
+- The README shows how to send context that lives in the prompt as a retrieval span.
+
+### Fixed
+
+- A span opened inside `turn()` before the agent, such as a retrieval span, no longer takes the agent's place as the turn: the agent span stays the root, with its `session.id`.
+
 ## [0.1.0] - 2026-12-04
 
 ### Added

@@ -182,6 +182,20 @@ describe("sending", () => {
     expect(emet.timeouts).toEqual([8000, 7000]);
   });
 
+  test("no_evidence is read from the last batch", async () => {
+    const emet = new FakeEmet([accepted(2, { no_evidence: true }), accepted(2, { no_evidence: false })]);
+    const sender = new Sender("https://app.emet.so", KEY, { post: emet.post, maxSpans: 2 });
+    expect((await sender.send(envelope(4))).no_evidence).toBe(false);
+    const single = new FakeEmet([accepted(2, { no_evidence: true })]);
+    expect((await single.sender().send(envelope(2))).no_evidence).toBe(true);
+  });
+
+  test("no_evidence is false when Emet does not say or the turn stopped", async () => {
+    expect((await new FakeEmet([accepted(2)]).sender().send(envelope(2))).no_evidence).toBe(false);
+    const refused = new FakeEmet([failure(401, "invalid_key")]);
+    expect((await refused.sender().send(envelope(2))).no_evidence).toBe(false);
+  });
+
   test("the first refused batch stops the turn", async () => {
     const emet = new FakeEmet([accepted(1), failure(400, "invalid")]);
     const sender = new Sender("https://app.emet.so", KEY, {
