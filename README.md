@@ -211,17 +211,54 @@ Emet needs the content of a turn to check it: the user's question, each model ca
 
 The user you pass to `turn()`, usually their email, is stored on the trace so Emet can show usage per person.
 
+### Masking your own data before it is sent
+
+When your agent handles data that must not leave your infrastructure, such as client names or customer records, pass `redaction` to `configure()`. Every rule runs inside your process, in the background, before anything is sent.
+
+```ts
+import { configure, Redaction } from "emet-sdk";
+
+configure({
+  redaction: new Redaction({
+    hide: ["tool_results"], // withhold whole categories
+    hideTools: ["crm_lookup"], // or every call to one tool
+    terms: {
+      acme: ["Acme", "Acme Corp"], // each client, with its aliases
+      globex: ["Globex", "Globex Inc"],
+    },
+    patterns: { client_id: /CL-\d{6}/ }, // your own regular expressions
+    pii: ["email"], // built-in patterns
+    fields: ["account_number"], // JSON keys whose values are always masked
+    mask: async (envelope) => envelope, // your own function, run last
+  }),
+});
+```
+
+- **`hide`** withholds `tool_arguments`, `tool_results`, `retrieval_documents`, `user_messages` (what the user typed) or `user` (the user passed to `turn()`). Each value becomes a marker such as `[HIDDEN:tool_result]`, in the tool's own span and in every copy inside the model's messages, so the turn shows the evidence was withheld on purpose. A hidden tool's error message is replaced by `[HIDDEN:tool_error]`, because it often quotes the arguments, and hiding `user_messages` also hides a retrieval or memory query. Documents your app pastes into the prompt itself are part of the model's messages, so `retrieval_documents` reaches only the copy you send as a retrieval span: use `terms`, `patterns` or `pii` for the rest. Claims that rest on hidden evidence cannot be checked.
+- **`hideTools`** does the same for every call to the tools you name, and leaves other tools alone.
+- **`terms`** gives each client its own stable placeholder, such as `Client_3f9a02c1d4e5`, so Emet can still tell when an answer gives one client's number to another. Matching ignores case, and an alias without accents also matches the accented spelling (`Nestle` matches `Nestlé`, but an alias `Rosé` leaves the word `rose` alone). A name is a whole word: `Acmeco` is left alone, while `acme_spend`, `Acme2026`, `acme-prod`, `ops@acme.example` and `Acme/Globex` have each name replaced and the rest kept. The words of an alias may be joined by spaces, `-`, `_`, `.` or `%20` within one token, never across a sentence break. Placeholders are keyed with a secret of at least 32 bytes, passed as `key` or set in `EMET_REDACTION_KEY`, so they stay the same across turns and processes, and the same in the Python SDK. Keep the key secret: with a short client list, anyone holding it could test guesses. `redaction.reveal(text)` puts the real names back into text that comes from Emet, such as a report's answer; a report's `ranges` are offsets into the text before that.
+- **`patterns`** and **`pii`** replace matches with `[REDACTED:<name>]`. `pii` has one built-in pattern, `email`. Phone numbers, card numbers and people's names take too many forms for one pattern to catch them without also masking metrics and ids: match your own formats with `patterns`, or call a detector from `mask`. Numbers stored as JSON numbers are masked only when the rules replace every digit. A pattern is an ordinary JavaScript regular expression, so `\d` is an ASCII digit, and it runs on your app's event loop, so avoid one that backtracks heavily.
+- **`fields`** masks the value under each named key, whatever it holds, including inside a tool result sent as a JSON string. Rules run on the decoded JSON, and an escape such as `\n` in other text counts as a word break, so escapes do not hide a name from them.
+- **`mask`** receives the turn after every other rule and returns, or resolves to, what may be sent. If it fails, takes longer than 30 seconds, or returns something other than the turn, the turn is skipped as `mask_failed` and never sent unmasked.
+
+Numbers, dates and metric names are left alone, because Emet checks them. The same rules also run on the conversation id, the session id and the resource, such as `serviceName`; a masked id gets a keyed hash of the real one, so two conversations never merge into one. **The `tenantRef` is sent as given**, because Emet matches it to a Team: do not put a client's name in it. The agent's answer goes through `terms`, `patterns`, `pii` and `fields`, but is never hidden: it is what Emet checks. Each turn tells Emet which rules ran, by name, and how often, and how many of the `hideTools` it called (`emet.masking`), never what they matched.
+
+A security team can switch on hiding without a code change: `EMET_HIDE_TOOL_ARGUMENTS`, `EMET_HIDE_TOOL_RESULTS`, `EMET_HIDE_RETRIEVAL_DOCUMENTS`, `EMET_HIDE_USER_MESSAGES` and `EMET_HIDE_USER` set to `true` add to what the code hides, and never remove from it. An unknown `EMET_HIDE_*` name, or a value other than `true`, `false`, `1`, `0`, `yes`, `no`, `on` or `off`, logs an error and turns Emet off, so a typo never sends what it meant to hide and never stops your app.
+
 ## Reference
 
 | | |
 | --- | --- |
-| `configure(options?): SpanProcessor` | Returns Emet's span processor, to pass to your tracer provider. The first call that turns Emet on sets it up; later calls return the same processor. `serviceName` names the app in Emet. `onDelivery` receives each turn's delivery result. `endpoint` takes only production or a localhost address, and any other value throws `TypeError` at startup; without one, the SDK uses `EMET_ENDPOINT`, then production. Without a key, or with an `EMET_ENDPOINT` it cannot use, it logs one line and returns a processor that does nothing. |
+| `configure(options?): SpanProcessor` | Returns Emet's span processor, to pass to your tracer provider. The first call that turns Emet on sets it up; later calls return the same processor. `serviceName` names the app in Emet. `onDelivery` receives each turn's delivery result. `endpoint` takes only production or a localhost address, and any other value throws `TypeError` at startup; without one, the SDK uses `EMET_ENDPOINT`, then production. `redaction` masks your own data before it is sent. Without a key, or with an `EMET_ENDPOINT` it cannot use, it logs one line and returns a processor that does nothing. |
+| `new Redaction({ hide, hideTools, terms, patterns, pii, fields, mask, key })` | The masking rules, described under [Masking your own data before it is sent](#masking-your-own-data-before-it-is-sent). A rule that cannot work, such as `terms` without a key or a pattern that does not compile, throws `TypeError` when it is created. `placeholder(name)` is what is sent for a term, `placeholderNames` maps each placeholder to its name, and `reveal(text)` puts the names back. |
 | `turn(values, fn)` | Runs `fn` as one turn of your agent and returns what `fn` returns. `values` is `{ tenantRef, conversationId, user? }`: `tenantRef` is the External ID of the Team in Emet, `conversationId` is your app's own thread id, and `user` is who asked. Each takes a string, a number or a bigint, such as `thread.id` from your database; a value of any other type counts as missing. An empty or missing `tenantRef` or `conversationId` never throws: `fn` runs as usual and the turn is reported as skipped. An error `fn` throws passes through unchanged. `fn` receives `sent`, the turn's handle for `report()`. |
 | `report(turn, { timeoutMs }): Promise<ReportResult>` | Waits up to `timeoutMs` for Emet's report on a turn. `turn` is the `sent` handle, asked after `fn` has finished, or the `trace` of a delivery result. It never rejects. |
 | `ReportResult` | `status`, `reason`, `trace` (Emet's id of the trace), `document` (the report as returned, or `null`) and `flagged`. |
 | `flush(timeoutMs = 10_000): Promise<boolean>` | Resolves once every finished turn is sent; `false` when the timeout ran out first. Await it before a serverless function's response is complete or before a process exits. |
 | `writeDeliveryFile(path)` | An `onDelivery` callback that saves the latest result to a file, for `emet-cli check --last`. Its folder must exist; it is never created for you. Write errors are ignored. |
 | `EMET_APPLICATION_KEY` | The key, read from the environment when `configure()` runs. |
+| `EMET_REDACTION_KEY` | The secret `terms` placeholders are keyed with, when `Redaction` is given no `key`. |
+| `EMET_HIDE_*` | Hiding a security team can add without a code change; see above. |
 | `EMET_ENDPOINT` | A localhost address to send to instead of production, for testing against Emet on your machine. `emet-cli login --endpoint` sets it. A value outside production and localhost turns Emet off, with one log line. |
 
 **The delivery result** reports each turn as `sent`, `stopped` or `skipped`, with the reason, the trace and conversation ids, span and batch counts, whether the turn matched a Team (`unattributed`) or arrived after Emet closed it (`late`), whether its conversation has anything to check the answer against (`no_evidence`), and any tools Emet found missing arguments or results. Its keys are the Python SDK's, in snake case. A turn is **captured** when it was sent whole, attributed, on time and with no gaps; `no_evidence` does not change that. The result never holds the key, the tenant, the user or any content.

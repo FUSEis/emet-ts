@@ -1,7 +1,9 @@
 import { BasicTracerProvider } from "@opentelemetry/sdk-trace-base";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { configure, flush, report, resetForTests } from "../src/configure.js";
+import { configure, flush, MASK_TIMEOUT_MS, report, resetForTests } from "../src/configure.js";
 import { captured, type DeliveryResult } from "../src/delivery.js";
+import type { Envelope } from "../src/envelope.js";
+import { Redaction } from "../src/masking.js";
 import { turn } from "../src/turn.js";
 import { KEY, type Posted, stubEmet } from "./support/emet.js";
 
@@ -405,5 +407,145 @@ describe("report()", () => {
       { status: "unavailable", reason: "sdk_thread", trace: "", document: null, flagged: false },
     ]);
     expect(reads).toEqual([]);
+  });
+});
+
+describe("redaction", () => {
+  const MASKING_KEY = "m".repeat(32);
+  const results: DeliveryResult[] = [];
+  const onDelivery = (result: DeliveryResult) => void results.push(result);
+  beforeEach(() => {
+    results.length = 0;
+  });
+  const rootOf = (post: Posted | undefined) =>
+    post?.batch.spans.find((s) => s.kind === "turn") as { attributes: Record<string, Record<string, unknown>> };
+
+  test("masks every listed value in the bytes that are sent", async () => {
+    const posts = stubEmet();
+    const redaction = new Redaction({
+      hide: ["tool_results"],
+      terms: { acme: ["Acme"] },
+      pii: ["email"],
+      patterns: { card: /\d{4}(?: \d{4}){3}/ },
+      key: MASKING_KEY,
+    });
+    const tracer = tracerWith({ redaction });
+    const message = (role: string, content: string) => JSON.stringify([{ role, parts: [{ type: "text", content }] }]);
+    const tool = {
+      "gen_ai.operation.name": "execute_tool",
+      "gen_ai.tool.name": "get_spend",
+      "gen_ai.tool.call.arguments": "{}",
+      "gen_ai.tool.call.result": JSON.stringify({ client: "Acme", spend: 777.25 }),
+    };
+    const chat = {
+      "gen_ai.operation.name": "chat",
+      "gen_ai.input.messages": message("user", `Acme card 4111 1111 1111 1111? key ${MASKING_KEY}`),
+      "gen_ai.output.messages": message("assistant", "Acme spent 48210.55, ada@acme.example"),
+    };
+    await turn({ tenantRef: "team", conversationId: "acme-thread-1", user: "ada@acme.example" }, async () => {
+      tracer.startSpan("execute_tool get_spend", { attributes: tool }).end();
+      tracer.startSpan("chat", { attributes: chat }).end();
+    });
+    expect(await flush(5000)).toBe(true);
+    const sent = JSON.stringify(posts[0]?.batch);
+    for (const leaked of ["Acme", "acme", "ada@", "4111", "777.25", MASKING_KEY]) expect(sent).not.toContain(leaked);
+    for (const mark of ["[HIDDEN:tool_result]", "[REDACTED:card]", "[REDACTED:email]"]) expect(sent).toContain(mark);
+    // The answer is masked, not hidden: its numbers stay for Emet to check
+    expect(sent).toContain("48210.55");
+    expect(sent).toContain(String(redaction.placeholder("acme")));
+    expect(rootOf(posts[0]).attributes["emet.masking"]?.rules).toEqual(["card", "email", "term"]);
+  });
+
+  test.each<[string, (envelope: Envelope) => unknown]>([
+    [
+      "throws",
+      () => {
+        throw new RangeError("client data in the message");
+      },
+    ],
+    ["rejects", () => Promise.reject(new RangeError("client data in the message"))],
+    ["returns nothing", () => undefined],
+    ["drops envelope fields", ({ spans }) => ({ spans })],
+    [
+      "deletes a field in place",
+      (envelope) => {
+        delete (envelope as Partial<Envelope>).tenant_ref;
+        return envelope;
+      },
+    ],
+  ])("a mask that %s skips the turn and never sends it", async (_what, mask) => {
+    const posts = stubEmet();
+    const tracer = tracerWith({ onDelivery, redaction: new Redaction({ mask: mask as never }) });
+    await chatTurn(tracer);
+    expect(await flush(5000)).toBe(true);
+    expect(posts).toEqual([]);
+    expect(results.map((r) => [r.status, r.reason])).toEqual([["skipped", "mask_failed"]]);
+    // Only the kind of error is logged; its message may hold the data being masked
+    expect(logged()).toContain("mask function");
+    expect(logged()).not.toContain("client data");
+  });
+
+  test("a mask that never settles skips its turn and the queue goes on", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const posts = stubEmet();
+      let calls = 0;
+      const mask = (envelope: Envelope) => (++calls === 1 ? new Promise<Envelope>(() => {}) : envelope);
+      const tracer = tracerWith({ onDelivery, redaction: new Redaction({ mask }) });
+      await chatTurn(tracer);
+      await chatTurn(tracer);
+      const flushed = flush(MASK_TIMEOUT_MS * 2);
+      while (!calls) await new Promise((resolve) => setImmediate(resolve));
+      await vi.advanceTimersByTimeAsync(MASK_TIMEOUT_MS);
+      expect(await flushed).toBe(true);
+      expect(results.map((r) => r.reason)).toEqual(["mask_failed", ""]);
+      expect(posts).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("a masked service name is counted and the mask is reported", async () => {
+    const posts = stubEmet();
+    const redaction = new Redaction({ terms: { acme: ["Acme"] }, mask: (envelope) => envelope, key: MASKING_KEY });
+    await chatTurn(tracerWith({ serviceName: "acme-reports", redaction }));
+    expect(await flush(5000)).toBe(true);
+    expect(posts[0]?.batch.resource).toMatchObject({ "service.name": `${redaction.placeholder("acme")}-reports` });
+    expect(rootOf(posts[0]).attributes["emet.masking"]).toMatchObject({
+      mask: true,
+      // The service name, and the user's email domain
+      counts: { term: 2 },
+    });
+  });
+
+  test("an async mask sees the turn after every rule and its result is sent", async () => {
+    const posts = stubEmet();
+    const seen: string[] = [];
+    const mask = async (envelope: Envelope) => {
+      seen.push(JSON.stringify(envelope));
+      return { ...envelope, enduser_ref: "someone" };
+    };
+    await chatTurn(tracerWith({ redaction: new Redaction({ pii: ["email"], mask }) }), "ada@acme.example");
+    expect(await flush(5000)).toBe(true);
+    expect(seen[0]).not.toContain("ada@");
+    expect(posts[0]?.batch.enduser_ref).toBe("someone");
+  });
+
+  test("EMET_HIDE variables apply without code", async () => {
+    vi.stubEnv("EMET_HIDE_USER_MESSAGES", "true");
+    const posts = stubEmet();
+    await chatTurn(tracerWith(), "a client secret question");
+    expect(await flush(5000)).toBe(true);
+    expect(posts).toHaveLength(1);
+    expect(JSON.stringify(posts[0]?.batch)).not.toContain("a client secret question");
+  });
+
+  test("a bad hiding variable turns Emet off without throwing", async () => {
+    vi.stubEnv("EMET_HIDE_USER", "enabled");
+    const posts = stubEmet();
+    await chatTurn(tracerWith());
+    expect(await flush(5000)).toBe(true);
+    expect(posts).toEqual([]);
+    expect(logged()).toContain("Emet is off: EMET_HIDE_USER must be true or false");
   });
 });

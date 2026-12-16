@@ -1,0 +1,4638 @@
+{
+ "emet_py": "db2bad1acefcb619ac030fcfa321b09992fc2f03",
+ "key": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+ "service_name": "acme-reports",
+ "rules": {
+  "terms": {
+   "terms": {
+    "acme": [
+     "Acme",
+     "Acme Corp",
+     "ACME"
+    ],
+    "globex": [
+     "Globex",
+     "Globex Inc"
+    ]
+   }
+  },
+  "names": {
+   "terms": {
+    "p": [
+     "Pinnacle"
+    ],
+    "s": [
+     "Sterling"
+    ],
+    "sg": [
+     "Soci\u00e9t\u00e9 G\u00e9n\u00e9rale"
+    ],
+    "n": [
+     "Nestle"
+    ],
+    "r": [
+     "Ros\u00e9"
+    ],
+    "loreal": [
+     "L'Oreal"
+    ],
+    "strasse": [
+     "Stra\u00dfe AG"
+    ],
+    "sis": [
+     "\u03a3\u03af\u03c3\u03c5\u03c6\u03bf\u03c2"
+    ],
+    "hi": [
+     "\u0939\u093f\u0928\u094d\u0926\u0940"
+    ],
+    "kepco": [
+     "\ud55c\uad6d\uc804\ub825"
+    ],
+    "3m": [
+     "3M"
+    ],
+    "initech": [
+     "Initech Co.",
+     "Acme Inc."
+    ],
+    "syntax": [
+     "a+b (c)",
+     "C++ Labs"
+    ],
+    "\u0130STANBUL": [
+     "\u0130STANBUL"
+    ]
+   }
+  },
+  "longest": {
+   "terms": {
+    "acme": [
+     "Acme"
+    ],
+    "acme bank": [
+     "Acme Bank"
+    ],
+    "target": [
+     "Target"
+    ],
+    "target media": [
+     "Target Media"
+    ]
+   }
+  },
+  "email": {
+   "pii": [
+    "email"
+   ]
+  },
+  "patterns": {
+   "patterns": {
+    "client_id": "CL-\\d{6}",
+    "card": "\\d{4}(?: \\d{4}){3}",
+    "acct": "^\\d{8}$"
+   },
+   "pii": [
+    "email"
+   ]
+  },
+  "fields": {
+   "fields": [
+    "account_number",
+    "SSN"
+   ]
+  },
+  "everything": {
+   "hide": [
+    "tool_results"
+   ],
+   "terms": {
+    "acme": [
+     "Acme"
+    ],
+    "paid": [
+     "paid search"
+    ]
+   },
+   "pii": [
+    "email"
+   ],
+   "fields": [
+    "channel"
+   ],
+   "patterns": {
+    "amount": "48210\\.55"
+   }
+  },
+  "hide_all": {
+   "hide": [
+    "tool_arguments",
+    "tool_results",
+    "retrieval_documents",
+    "user_messages",
+    "user"
+   ]
+  },
+  "hide_arguments": {
+   "hide": [
+    "tool_arguments"
+   ]
+  },
+  "hide_one_tool": {
+   "hide_tools": [
+    "get_spend",
+    "broken",
+    "never_called"
+   ]
+  }
+ },
+ "placeholders": {
+  "terms": {
+   "Client_5ee61ed20209": "Acme",
+   "Client_7f7b28234350": "Globex"
+  },
+  "names": {
+   "Client_2ccf1f787c91": "Pinnacle",
+   "Client_d93f6a93a62f": "Sterling",
+   "Client_9135fa4fb8f1": "Soci\u00e9t\u00e9 G\u00e9n\u00e9rale",
+   "Client_9666a094773e": "Nestle",
+   "Client_046616e04f8d": "Ros\u00e9",
+   "Client_265bce099435": "L'Oreal",
+   "Client_276609f52881": "Stra\u00dfe AG",
+   "Client_6f6ba9d48e6a": "\u03a3\u03af\u03c3\u03c5\u03c6\u03bf\u03c2",
+   "Client_1afd7d962ebf": "\u0939\u093f\u0928\u094d\u0926\u0940",
+   "Client_01c8ea5a3044": "\ud55c\uad6d\uc804\ub825",
+   "Client_b2c2652f90d0": "3M",
+   "Client_12d7a382f45b": "Initech Co.",
+   "Client_8f10bc0874aa": "a+b (c)",
+   "Client_b03ca455ed85": "\u0130STANBUL"
+  },
+  "longest": {
+   "Client_5ee61ed20209": "Acme",
+   "Client_5f26c013653b": "Acme Bank",
+   "Client_624495564426": "Target",
+   "Client_2a8b6baa84b1": "Target Media"
+  },
+  "everything": {
+   "Client_5ee61ed20209": "Acme",
+   "Client_86662ea1fdff": "paid search"
+  }
+ },
+ "text": [
+  {
+   "rules": "terms",
+   "in": "Acme Corp and ACME and acme's  team and Acme   Corp",
+   "out": "Client_5ee61ed20209 and Client_5ee61ed20209 and Client_5ee61ed20209's  team and Client_5ee61ed20209",
+   "counts": {
+    "term": 4
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Acme CTR 2.1%, Globex CTR 3.4%",
+   "out": "Client_5ee61ed20209 CTR 2.1%, Client_7f7b28234350 CTR 3.4%",
+   "counts": {
+    "term": 2
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Globex's CTR was 2.1%",
+   "out": "Client_7f7b28234350's CTR was 2.1%",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "see acme-prod-01, https://acme.com/report and ops@acme.example. Acme.",
+   "out": "see Client_5ee61ed20209-prod-01, https://Client_5ee61ed20209.com/report and ops@Client_5ee61ed20209.example. Client_5ee61ed20209.",
+   "counts": {
+    "term": 4
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Acme_Holiday_2026 campaign",
+   "out": "Client_5ee61ed20209_Holiday_2026 campaign",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "{\"acme_spend\": 5}",
+   "out": "{\"Client_5ee61ed20209_spend\": 5}",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "#acme_renewals and campaign_acme_q4",
+   "out": "#Client_5ee61ed20209_renewals and campaign_Client_5ee61ed20209_q4",
+   "counts": {
+    "term": 2
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "acme-corp and acme_corp and acme%20corp",
+   "out": "Client_5ee61ed20209 and Client_5ee61ed20209 and Client_5ee61ed20209",
+   "counts": {
+    "term": 3
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Acme/Globex",
+   "out": "Client_5ee61ed20209/Client_7f7b28234350",
+   "counts": {
+    "term": 2
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Acme-Globex merger",
+   "out": "Client_5ee61ed20209-Client_7f7b28234350 merger",
+   "counts": {
+    "term": 2
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "acme.com/reports/2026-12-04",
+   "out": "Client_5ee61ed20209.com/reports/2026-12-04",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Acme2026 launch",
+   "out": "Client_5ee61ed202092026 launch",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "acme24_bf",
+   "out": "Client_5ee61ed2020924_bf",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Q4Acme spend",
+   "out": "Q4Client_5ee61ed20209 spend",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Acmeco and Globexian",
+   "out": "Acmeco and Globexian",
+   "counts": {}
+  },
+  {
+   "rules": "terms",
+   "in": "Acme spend 48210.55 USD on 2026-11-03, CTR 2.1%",
+   "out": "Client_5ee61ed20209 spend 48210.55 USD on 2026-11-03, CTR 2.1%",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "x\\nAcme and \\tGlobex and \\zAcme",
+   "out": "x\\nClient_5ee61ed20209 and \\tClient_7f7b28234350 and \\zAcme",
+   "counts": {
+    "term": 2
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Acme\u00a0Corp",
+   "out": "Client_5ee61ed20209",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Acme\tCorp",
+   "out": "Client_5ee61ed20209",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Acme\nCorp",
+   "out": "Client_5ee61ed20209\nCorp",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Acme. Corp",
+   "out": "Client_5ee61ed20209. Corp",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Acme.Corp",
+   "out": "Client_5ee61ed20209",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Acme--Corp",
+   "out": "Client_5ee61ed20209",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "Acme \u2014 Corp",
+   "out": "Client_5ee61ed20209 \u2014 Corp",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "\u4e2dAcme",
+   "out": "\u4e2dAcme",
+   "counts": {}
+  },
+  {
+   "rules": "terms",
+   "in": "Acme\u00b2",
+   "out": "Client_5ee61ed20209\u00b2",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "\u216bAcme",
+   "out": "\u216bAcme",
+   "counts": {}
+  },
+  {
+   "rules": "terms",
+   "in": "Acme\u0663",
+   "out": "Client_5ee61ed20209\u0663",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "",
+   "out": "",
+   "counts": {}
+  },
+  {
+   "rules": "terms",
+   "in": "\ud83d\ude00Acme\ud83d\ude00 Globex\u00e9",
+   "out": "\ud83d\ude00Client_5ee61ed20209\ud83d\ude00 Globex\u00e9",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "\ud83d\ude00Acme\ud83d\ude00 Globex \u00e9",
+   "out": "\ud83d\ude00Client_5ee61ed20209\ud83d\ude00 Client_7f7b28234350 \u00e9",
+   "counts": {
+    "term": 2
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "ACME\u0301",
+   "out": "Client_5ee61ed20209",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "A\u0301cme",
+   "out": "Client_5ee61ed20209",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "\uff21\uff43\uff4d\uff45 wide",
+   "out": "Client_5ee61ed20209 wide",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "terms",
+   "in": "AcmeGlobex",
+   "out": "AcmeGlobex",
+   "counts": {}
+  },
+  {
+   "rules": "terms",
+   "in": "acme$& $1 Globex",
+   "out": "Client_5ee61ed20209$& $1 Client_7f7b28234350",
+   "counts": {
+    "term": 2
+   }
+  },
+  {
+   "rules": "names",
+   "in": "P\u0130NNACLE",
+   "out": "Client_2ccf1f787c91",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "P\u0131nnacle",
+   "out": "Client_2ccf1f787c91",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "pinnacle",
+   "out": "Client_2ccf1f787c91",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "\u017fterling",
+   "out": "Client_d93f6a93a62f",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "STERLING",
+   "out": "Client_d93f6a93a62f",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "Soci\u00e9t\u00e9 G\u00e9n\u00e9rale",
+   "out": "Client_9135fa4fb8f1",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "Socie\u0301te\u0301 Ge\u0301ne\u0301rale",
+   "out": "Client_9135fa4fb8f1",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "NESTL\u00c9",
+   "out": "Client_9666a094773e",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "Nestle\u0301",
+   "out": "Client_9666a094773e",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "Nestle",
+   "out": "Client_9666a094773e",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "CTR rose 12% and Ros\u00e9 spend",
+   "out": "CTR rose 12% and Client_046616e04f8d spend",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "ROSE\u0301 and ROS\u00c9 and rose\u0301",
+   "out": "Client_046616e04f8d and Client_046616e04f8d and Client_046616e04f8d",
+   "counts": {
+    "term": 3
+   }
+  },
+  {
+   "rules": "names",
+   "in": "L\u2019Oreal spend",
+   "out": "Client_265bce099435 spend",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "L\u2019Or\u00e9al",
+   "out": "Client_265bce099435",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "l'oreal",
+   "out": "Client_265bce099435",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "Stra\u00dfe AG",
+   "out": "Client_276609f52881",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "STRASSE AG",
+   "out": "Client_276609f52881",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "stra\u1e9ee ag",
+   "out": "Client_276609f52881",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "\u03a3\u03af\u03c3\u03c5\u03c6\u03bf\u03c2",
+   "out": "Client_6f6ba9d48e6a",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "\u03a3\u038a\u03a3\u03a5\u03a6\u039f\u03a3",
+   "out": "Client_6f6ba9d48e6a",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "\u0939\u093f\u0928\u094d\u0926\u0940",
+   "out": "Client_1afd7d962ebf",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "\u0939\u0940\u0928\u094d\u0926\u0940",
+   "out": "\u0939\u0940\u0928\u094d\u0926\u0940",
+   "counts": {}
+  },
+  {
+   "rules": "names",
+   "in": "\ud55c\uad6d\uc804\ub825",
+   "out": "Client_01c8ea5a3044",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "\u1112\u1161\u11ab\uad6d\uc804\ub825",
+   "out": "Client_01c8ea5a3044",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "13M impressions and 3M spend",
+   "out": "13M impressions and Client_b2c2652f90d0 spend",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "3M2026 and 23M and 3M",
+   "out": "Client_b2c2652f90d02026 and 23M and Client_b2c2652f90d0",
+   "counts": {
+    "term": 2
+   }
+  },
+  {
+   "rules": "names",
+   "in": "Initech Co. spend and Acme Inc. and initech co",
+   "out": "Client_12d7a382f45b. spend and Client_12d7a382f45b. and Client_12d7a382f45b",
+   "counts": {
+    "term": 3
+   }
+  },
+  {
+   "rules": "names",
+   "in": "a+b (c) deal",
+   "out": "Client_8f10bc0874aa deal",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "names",
+   "in": "C++ Labs",
+   "out": "Client_8f10bc0874aa",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "longest",
+   "in": "Acme-Bank and Acme",
+   "out": "Client_5f26c013653b and Client_5ee61ed20209",
+   "counts": {
+    "term": 2
+   }
+  },
+  {
+   "rules": "longest",
+   "in": "Spend for Target. Media costs rose 4%.",
+   "out": "Spend for Client_624495564426. Media costs rose 4%.",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "longest",
+   "in": "Top client: Target.\nMedia fees were flat.",
+   "out": "Top client: Client_624495564426.\nMedia fees were flat.",
+   "counts": {
+    "term": 1
+   }
+  },
+  {
+   "rules": "longest",
+   "in": "target.media and Target Media",
+   "out": "Client_2a8b6baa84b1 and Client_2a8b6baa84b1",
+   "counts": {
+    "term": 2
+   }
+  },
+  {
+   "rules": "email",
+   "in": "mail ada@acme.example now",
+   "out": "mail [REDACTED:email] now",
+   "counts": {
+    "email": 1
+   }
+  },
+  {
+   "rules": "email",
+   "in": "spend 48210.55 USD",
+   "out": "spend 48210.55 USD",
+   "counts": {}
+  },
+  {
+   "rules": "email",
+   "in": "impressions 1,204,550 and clicks 38,112",
+   "out": "impressions 1,204,550 and clicks 38,112",
+   "counts": {}
+  },
+  {
+   "rules": "email",
+   "in": "on 2026-11-03 10:30 and 11/03/2026",
+   "out": "on 2026-11-03 10:30 and 11/03/2026",
+   "counts": {}
+  },
+  {
+   "rules": "email",
+   "in": "trace 01a17f7e-d244-7192-8444-d31616de69a6",
+   "out": "trace 01a17f7e-d244-7192-8444-d31616de69a6",
+   "counts": {}
+  },
+  {
+   "rules": "email",
+   "in": "user@ and @handle",
+   "out": "user@ and @handle",
+   "counts": {}
+  },
+  {
+   "rules": "email",
+   "in": "\u00e9ada@acme.example",
+   "out": "\u00e9ada@acme.example",
+   "counts": {}
+  },
+  {
+   "rules": "email",
+   "in": "ada@acme.example\u00e9",
+   "out": "ada@acme.example\u00e9",
+   "counts": {}
+  },
+  {
+   "rules": "email",
+   "in": "x ada.b+c@mail.acme.example, bob@a.co.",
+   "out": "x [REDACTED:email], [REDACTED:email].",
+   "counts": {
+    "email": 2
+   }
+  },
+  {
+   "rules": "email",
+   "in": "ada@acme.example_x",
+   "out": "ada@acme.example_x",
+   "counts": {}
+  },
+  {
+   "rules": "patterns",
+   "in": "CL-123456 and ada@acme.example",
+   "out": "[REDACTED:client_id] and [REDACTED:email]",
+   "counts": {
+    "client_id": 1,
+    "email": 1
+   }
+  },
+  {
+   "rules": "patterns",
+   "in": "card 4111 1111 1111 1111?",
+   "out": "card [REDACTED:card]?",
+   "counts": {
+    "card": 1
+   }
+  },
+  {
+   "rules": "patterns",
+   "in": "CL-12345",
+   "out": "CL-12345",
+   "counts": {}
+  }
+ ],
+ "scrub": [
+  {
+   "rules": "fields",
+   "in": {
+    "Account_Number": 99812,
+    "spend": 120.5
+   },
+   "out": {
+    "Account_Number": "[MASKED:account_number]",
+    "spend": 120.5
+   },
+   "counts": {
+    "field": 1
+   },
+   "redactions": 1
+  },
+  {
+   "rules": "fields",
+   "in": "[{\"Account_Number\": 99812, \"spend\": 120.5}]",
+   "out": "[{\"Account_Number\": \"[MASKED:account_number]\", \"spend\": 120.5}]",
+   "counts": {
+    "field": 1
+   },
+   "redactions": 1
+  },
+  {
+   "rules": "fields",
+   "in": {
+    "ssn": null,
+    "nested": [
+     {
+      "ssn": {
+       "a": 1
+      }
+     }
+    ]
+   },
+   "out": {
+    "ssn": "[MASKED:ssn]",
+    "nested": [
+     {
+      "ssn": "[MASKED:ssn]"
+     }
+    ]
+   },
+   "counts": {
+    "field": 2
+   },
+   "redactions": 2
+  },
+  {
+   "rules": "fields",
+   "in": "[not json",
+   "out": "[not json",
+   "counts": {},
+   "redactions": 0
+  },
+  {
+   "rules": "fields",
+   "in": "{also not",
+   "out": "{also not",
+   "counts": {},
+   "redactions": 0
+  },
+  {
+   "rules": "fields",
+   "in": "plain text",
+   "out": "plain text",
+   "counts": {},
+   "redactions": 0
+  },
+  {
+   "rules": "fields",
+   "in": "[1, 2]",
+   "out": "[1, 2]",
+   "counts": {},
+   "redactions": 0
+  },
+  {
+   "rules": "fields",
+   "in": "[{\"spend\": 0.10, \"cpm\": 1E3}]",
+   "out": "[{\"spend\": 0.10, \"cpm\": 1E3}]",
+   "counts": {},
+   "redactions": 0
+  },
+  {
+   "rules": "fields",
+   "in": "[{\"ssn\": 1, \"ratio\": NaN, \"note\": \"NaN stays\"}]",
+   "out": "[{\"ssn\": \"[MASKED:ssn]\", \"ratio\": null, \"note\": \"NaN stays\"}]",
+   "counts": {
+    "field": 1
+   },
+   "redactions": 1
+  },
+  {
+   "rules": "fields",
+   "in": "[{\"ratio\": -Infinity}]",
+   "out": "[{\"ratio\": null}]",
+   "counts": {},
+   "redactions": 0
+  },
+  {
+   "rules": "patterns",
+   "in": {
+    "account": 12345678,
+    "card": 4111111111111111,
+    "spend": 48210,
+    "long": 123456789,
+    "big": 12345678901234567890
+   },
+   "out": {
+    "account": "[REDACTED:acct]",
+    "card": 4111111111111111,
+    "spend": 48210,
+    "long": 123456789,
+    "big": 12345678901234567890
+   },
+   "counts": {
+    "acct": 1
+   },
+   "redactions": 1
+  },
+  {
+   "rules": "patterns",
+   "in": 12345678,
+   "out": "[REDACTED:acct]",
+   "counts": {
+    "acct": 1
+   },
+   "redactions": 1
+  },
+  {
+   "rules": "patterns",
+   "in": [
+    true,
+    null,
+    12345678
+   ],
+   "out": [
+    true,
+    null,
+    "[REDACTED:acct]"
+   ],
+   "counts": {
+    "acct": 1
+   },
+   "redactions": 1
+  },
+  {
+   "rules": "terms",
+   "in": "[\"Notes:\\nAcme renewed\"]",
+   "out": "[\"Notes:\\nClient_5ee61ed20209 renewed\"]",
+   "counts": {
+    "term": 1
+   },
+   "redactions": 1
+  },
+  {
+   "rules": "terms",
+   "in": "\"Notes:\\nAcme\"",
+   "out": "\"Notes:\\nClient_5ee61ed20209\"",
+   "counts": {
+    "term": 1
+   },
+   "redactions": 1
+  },
+  {
+   "rules": "terms",
+   "in": "\"[\\\"\\\\nAcme\\\"]\"",
+   "out": "\"[\\\"\\\\nClient_5ee61ed20209\\\"]\"",
+   "counts": {
+    "term": 1
+   },
+   "redactions": 1
+  },
+  {
+   "rules": "terms",
+   "in": "{\"note\": \"0\\nAcme\"}\n{\"note\": \"1\\nAcme\"}",
+   "out": "{\"note\": \"0\\nClient_5ee61ed20209\"}\n{\"note\": \"1\\nClient_5ee61ed20209\"}",
+   "counts": {
+    "term": 2
+   },
+   "redactions": 2
+  },
+  {
+   "rules": "terms",
+   "in": {
+    "acme_ssn": "Globex",
+    "password": "hunter2"
+   },
+   "out": {
+    "Client_5ee61ed20209_ssn": "Client_7f7b28234350",
+    "password": "[REDACTED:secret_field]"
+   },
+   "counts": {
+    "term": 2,
+    "secret_field": 1
+   },
+   "redactions": 3
+  },
+  {
+   "rules": "terms",
+   "in": "\"Acme\"",
+   "out": "\"Client_5ee61ed20209\"",
+   "counts": {
+    "term": 1
+   },
+   "redactions": 1
+  },
+  {
+   "rules": "terms",
+   "in": " {\"a\": \"Acme\"}",
+   "out": "{\"a\": \"Client_5ee61ed20209\"}",
+   "counts": {
+    "term": 1
+   },
+   "redactions": 1
+  },
+  {
+   "rules": "terms",
+   "in": {
+    "acme": 1,
+    "n": {
+     "k": [
+      "Globex Inc",
+      2
+     ]
+    }
+   },
+   "out": {
+    "Client_5ee61ed20209": 1,
+    "n": {
+     "k": [
+      "Client_7f7b28234350",
+      2
+     ]
+    }
+   },
+   "counts": {
+    "term": 2
+   },
+   "redactions": 2
+  }
+ ],
+ "envelopes": [
+  {
+   "rules": "terms",
+   "fixture": "pydantic_ai_tool_turn",
+   "envelope": {
+    "tenant_ref": "team_editorial",
+    "conversation_id": "thread-1",
+    "trace_id": "0af7651916cd43dd8448eb211c80319c-0000000000000001",
+    "enduser_ref": "ada@Client_5ee61ed20209.example",
+    "ingestion_mode": "sdk",
+    "semconv_version": "emet-genai-1",
+    "resource": {
+     "service.name": "Client_5ee61ed20209-reports",
+     "service.version": "1.4.0",
+     "deployment.environment.name": "development"
+    },
+    "spans": [
+     {
+      "span_id": "0000000000000001",
+      "parent_span_id": "",
+      "name": "invoke_agent agent",
+      "kind": "turn",
+      "operation": "invoke_agent",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.000000Z",
+      "ended_at": "2027-01-15T08:00:00.013000Z",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "emet.redactions": 8,
+       "emet.masking": {
+        "version": 1,
+        "hidden": [],
+        "hidden_tools": 0,
+        "rules": [
+         "term"
+        ],
+        "fields": 0,
+        "counts": {
+         "secret": 6,
+         "term": 2
+        },
+        "placeholder_prefix": "Client_"
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000002",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.001000Z",
+      "ended_at": "2027-01-15T08:00:00.002000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 110,
+      "output_tokens": 17,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "What did we spend on paid search?"
+          },
+          {
+           "type": "blob",
+           "mime_type": "image/png",
+           "modality": "image",
+           "content": "[image/png not sent: 48 bytes, sha256 e2870ac60b4a4694dac5044dda106330179fae5321fd1f58a1db9973c97fa123]"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "arguments": {}
+          }
+         ]
+        }
+       ],
+       "system_instructions": [
+        {
+         "type": "prompt_hash",
+         "name": "sha256",
+         "content": "e1acc691e559cad8cd24b8754e31039f949e473e022e6e3e0726166e335f5d76"
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "get_spend",
+         "description": "Returns spend for a channel.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "get_daily",
+         "description": "Returns daily spend, a non-object result.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "mark_reviewed",
+         "description": "Returns nothing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "read_config",
+         "description": "Returns text holding secrets.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "span_id": "0000000000000003",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool get_spend",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.003000Z",
+      "ended_at": "2027-01-15T08:00:00.007000Z",
+      "tool_name": "get_spend",
+      "tool_call_id": "pyd_ai_tool_call_id__get_spend",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {
+        "channel": "a"
+       },
+       "result": {
+        "spend": 48210.55,
+        "currency": "USD",
+        "channel": "a"
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000004",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool get_daily",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.004000Z",
+      "ended_at": "2027-01-15T08:00:00.008000Z",
+      "tool_name": "get_daily",
+      "tool_call_id": "pyd_ai_tool_call_id__get_daily",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {
+        "channel": "a"
+       },
+       "result": "[6800,7100,6950]"
+      }
+     },
+     {
+      "span_id": "0000000000000005",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool mark_reviewed",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.005000Z",
+      "ended_at": "2027-01-15T08:00:00.009000Z",
+      "tool_name": "mark_reviewed",
+      "tool_call_id": "pyd_ai_tool_call_id__mark_reviewed",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {
+        "channel": "a"
+       },
+       "result": "null"
+      }
+     },
+     {
+      "span_id": "0000000000000006",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool read_config",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.006000Z",
+      "ended_at": "2027-01-15T08:00:00.010000Z",
+      "tool_name": "read_config",
+      "tool_call_id": "pyd_ai_tool_call_id__read_config",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {},
+       "result": "ANTHROPIC_API_KEY=[REDACTED:anthropic_key]\nDATABASE_URL=postgres://app:[REDACTED:url_password]@db.internal:5432/spend"
+      }
+     },
+     {
+      "span_id": "0000000000000007",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.011000Z",
+      "ended_at": "2027-01-15T08:00:00.012000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 128,
+      "output_tokens": 41,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "What did we spend on paid search?"
+          },
+          {
+           "type": "blob",
+           "mime_type": "image/png",
+           "modality": "image",
+           "content": "[image/png not sent: 48 bytes, sha256 e2870ac60b4a4694dac5044dda106330179fae5321fd1f58a1db9973c97fa123]"
+          }
+         ]
+        },
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "arguments": {}
+          }
+         ]
+        },
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "response": {
+            "spend": 48210.55,
+            "currency": "USD",
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "response": "[6800, 7100, 6950]"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "response": "ANTHROPIC_API_KEY=[REDACTED:anthropic_key]\nDATABASE_URL=postgres://app:[REDACTED:url_password]@db.internal:5432/spend"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "text",
+           "content": "{\"get_spend\": {\"spend\": 48210.55, \"currency\": \"USD\", \"channel\": \"a\"}, \"get_daily\": [6800, 7100, 6950], \"mark_reviewed\": null, \"read_config\": \"ANTHROPIC_API_KEY=[REDACTED:anthropic_key]\\nDATABASE_URL=postgres://app:[REDACTED:url_password]@db.internal:5432/spend\"}"
+          }
+         ]
+        }
+       ],
+       "system_instructions": [
+        {
+         "type": "prompt_hash",
+         "name": "sha256",
+         "content": "e1acc691e559cad8cd24b8754e31039f949e473e022e6e3e0726166e335f5d76"
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "get_spend",
+         "description": "Returns spend for a channel.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "get_daily",
+         "description": "Returns daily spend, a non-object result.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "mark_reviewed",
+         "description": "Returns nothing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "read_config",
+         "description": "Returns text holding secrets.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+         }
+        }
+       ]
+      },
+      "is_final_output": true
+     }
+    ],
+    "end": true
+   }
+  },
+  {
+   "rules": "terms",
+   "fixture": "pydantic_ai_failed_tool",
+   "envelope": {
+    "tenant_ref": "Team Editorial",
+    "conversation_id": "thread__42__:93bbdb27b0f52b32",
+    "trace_id": "0af7651916cd43dd8448eb211c80319c-0000000000000001",
+    "enduser_ref": "",
+    "ingestion_mode": "sdk",
+    "semconv_version": "emet-genai-1",
+    "resource": {
+     "service.name": "Client_5ee61ed20209-reports",
+     "service.version": "1.4.0",
+     "deployment.environment.name": "development"
+    },
+    "spans": [
+     {
+      "span_id": "0000000000000001",
+      "parent_span_id": "",
+      "name": "invoke_agent agent",
+      "kind": "turn",
+      "operation": "invoke_agent",
+      "status": "error",
+      "started_at": "2027-01-15T08:00:00.000000Z",
+      "ended_at": "2027-01-15T08:00:00.005000Z",
+      "error_type": "ConnectionError",
+      "error_message": "could not reach postgres://app:[REDACTED:url_password]@db.internal:5432/spend",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "emet.redactions": 3,
+       "emet.masking": {
+        "version": 1,
+        "hidden": [],
+        "hidden_tools": 0,
+        "rules": [
+         "term"
+        ],
+        "fields": 0,
+        "counts": {
+         "secret": 2,
+         "term": 1
+        },
+        "placeholder_prefix": "Client_"
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000002",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.001000Z",
+      "ended_at": "2027-01-15T08:00:00.002000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 54,
+      "output_tokens": 5,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "Is paid search up?"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__broken",
+           "name": "broken",
+           "arguments": {
+            "channel": "a"
+           }
+          }
+         ]
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "broken",
+         "description": "Always fails.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "span_id": "0000000000000003",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool broken",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "error",
+      "started_at": "2027-01-15T08:00:00.003000Z",
+      "ended_at": "2027-01-15T08:00:00.004000Z",
+      "tool_name": "broken",
+      "tool_call_id": "pyd_ai_tool_call_id__broken",
+      "error_type": "ConnectionError",
+      "error_message": "could not reach postgres://app:[REDACTED:url_password]@db.internal:5432/spend",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {
+        "channel": "a"
+       }
+      }
+     }
+    ],
+    "end": true
+   }
+  },
+  {
+   "rules": "everything",
+   "fixture": "pydantic_ai_tool_turn",
+   "envelope": {
+    "tenant_ref": "team_editorial",
+    "conversation_id": "thread-1",
+    "trace_id": "0af7651916cd43dd8448eb211c80319c-0000000000000001",
+    "enduser_ref": "[REDACTED:email]",
+    "ingestion_mode": "sdk",
+    "semconv_version": "emet-genai-1",
+    "resource": {
+     "service.name": "Client_5ee61ed20209-reports",
+     "service.version": "1.4.0",
+     "deployment.environment.name": "development"
+    },
+    "spans": [
+     {
+      "span_id": "0000000000000001",
+      "parent_span_id": "",
+      "name": "invoke_agent agent",
+      "kind": "turn",
+      "operation": "invoke_agent",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.000000Z",
+      "ended_at": "2027-01-15T08:00:00.013000Z",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "emet.redactions": 23,
+       "emet.masking": {
+        "version": 1,
+        "hidden": [
+         "tool_results"
+        ],
+        "hidden_tools": 0,
+        "rules": [
+         "amount",
+         "email",
+         "term"
+        ],
+        "fields": 1,
+        "counts": {
+         "amount": 1,
+         "email": 1,
+         "field": 16,
+         "hidden:tool_results": 7,
+         "secret": 2,
+         "term": 3
+        },
+        "placeholder_prefix": "Client_"
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000002",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.001000Z",
+      "ended_at": "2027-01-15T08:00:00.002000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 110,
+      "output_tokens": 17,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "What did we spend on Client_86662ea1fdff?"
+          },
+          {
+           "type": "blob",
+           "mime_type": "image/png",
+           "modality": "image",
+           "content": "[image/png not sent: 48 bytes, sha256 e2870ac60b4a4694dac5044dda106330179fae5321fd1f58a1db9973c97fa123]"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "arguments": {
+            "channel": "[MASKED:channel]"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "arguments": {
+            "channel": "[MASKED:channel]"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed",
+           "arguments": {
+            "channel": "[MASKED:channel]"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "arguments": {}
+          }
+         ]
+        }
+       ],
+       "system_instructions": [
+        {
+         "type": "prompt_hash",
+         "name": "sha256",
+         "content": "e1acc691e559cad8cd24b8754e31039f949e473e022e6e3e0726166e335f5d76"
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "get_spend",
+         "description": "Returns spend for a channel.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": "[MASKED:channel]"
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "get_daily",
+         "description": "Returns daily spend, a non-object result.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": "[MASKED:channel]"
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "mark_reviewed",
+         "description": "Returns nothing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": "[MASKED:channel]"
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "read_config",
+         "description": "Returns text holding secrets.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "span_id": "0000000000000003",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool get_spend",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.003000Z",
+      "ended_at": "2027-01-15T08:00:00.007000Z",
+      "tool_name": "get_spend",
+      "tool_call_id": "pyd_ai_tool_call_id__get_spend",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {
+        "channel": "[MASKED:channel]"
+       },
+       "result": "[HIDDEN:tool_result]"
+      }
+     },
+     {
+      "span_id": "0000000000000004",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool get_daily",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.004000Z",
+      "ended_at": "2027-01-15T08:00:00.008000Z",
+      "tool_name": "get_daily",
+      "tool_call_id": "pyd_ai_tool_call_id__get_daily",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {
+        "channel": "[MASKED:channel]"
+       },
+       "result": "[HIDDEN:tool_result]"
+      }
+     },
+     {
+      "span_id": "0000000000000005",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool mark_reviewed",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.005000Z",
+      "ended_at": "2027-01-15T08:00:00.009000Z",
+      "tool_name": "mark_reviewed",
+      "tool_call_id": "pyd_ai_tool_call_id__mark_reviewed",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {
+        "channel": "[MASKED:channel]"
+       },
+       "result": "[HIDDEN:tool_result]"
+      }
+     },
+     {
+      "span_id": "0000000000000006",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool read_config",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.006000Z",
+      "ended_at": "2027-01-15T08:00:00.010000Z",
+      "tool_name": "read_config",
+      "tool_call_id": "pyd_ai_tool_call_id__read_config",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {},
+       "result": "[HIDDEN:tool_result]"
+      }
+     },
+     {
+      "span_id": "0000000000000007",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.011000Z",
+      "ended_at": "2027-01-15T08:00:00.012000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 128,
+      "output_tokens": 41,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "What did we spend on Client_86662ea1fdff?"
+          },
+          {
+           "type": "blob",
+           "mime_type": "image/png",
+           "modality": "image",
+           "content": "[image/png not sent: 48 bytes, sha256 e2870ac60b4a4694dac5044dda106330179fae5321fd1f58a1db9973c97fa123]"
+          }
+         ]
+        },
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "arguments": {
+            "channel": "[MASKED:channel]"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "arguments": {
+            "channel": "[MASKED:channel]"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed",
+           "arguments": {
+            "channel": "[MASKED:channel]"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "arguments": {}
+          }
+         ]
+        },
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "response": "[HIDDEN:tool_result]"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "response": "[HIDDEN:tool_result]"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "response": "[HIDDEN:tool_result]"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "text",
+           "content": "{\"get_spend\": {\"spend\": \"[REDACTED:amount]\", \"currency\": \"USD\", \"channel\": \"[MASKED:channel]\"}, \"get_daily\": [6800, 7100, 6950], \"mark_reviewed\": null, \"read_config\": \"ANTHROPIC_API_KEY=[REDACTED:anthropic_key]\\nDATABASE_URL=postgres://app:[REDACTED:url_password]@db.internal:5432/spend\"}"
+          }
+         ]
+        }
+       ],
+       "system_instructions": [
+        {
+         "type": "prompt_hash",
+         "name": "sha256",
+         "content": "e1acc691e559cad8cd24b8754e31039f949e473e022e6e3e0726166e335f5d76"
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "get_spend",
+         "description": "Returns spend for a channel.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": "[MASKED:channel]"
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "get_daily",
+         "description": "Returns daily spend, a non-object result.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": "[MASKED:channel]"
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "mark_reviewed",
+         "description": "Returns nothing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": "[MASKED:channel]"
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "read_config",
+         "description": "Returns text holding secrets.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+         }
+        }
+       ]
+      },
+      "is_final_output": true
+     }
+    ],
+    "end": true
+   }
+  },
+  {
+   "rules": "everything",
+   "fixture": "pydantic_ai_failed_tool",
+   "envelope": {
+    "tenant_ref": "Team Editorial",
+    "conversation_id": "thread__42__:93bbdb27b0f52b32",
+    "trace_id": "0af7651916cd43dd8448eb211c80319c-0000000000000001",
+    "enduser_ref": "",
+    "ingestion_mode": "sdk",
+    "semconv_version": "emet-genai-1",
+    "resource": {
+     "service.name": "Client_5ee61ed20209-reports",
+     "service.version": "1.4.0",
+     "deployment.environment.name": "development"
+    },
+    "spans": [
+     {
+      "span_id": "0000000000000001",
+      "parent_span_id": "",
+      "name": "invoke_agent agent",
+      "kind": "turn",
+      "operation": "invoke_agent",
+      "status": "error",
+      "started_at": "2027-01-15T08:00:00.000000Z",
+      "ended_at": "2027-01-15T08:00:00.005000Z",
+      "error_type": "ConnectionError",
+      "error_message": "[HIDDEN:tool_error]",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "emet.redactions": 5,
+       "emet.masking": {
+        "version": 1,
+        "hidden": [
+         "tool_results"
+        ],
+        "hidden_tools": 0,
+        "rules": [
+         "amount",
+         "email",
+         "term"
+        ],
+        "fields": 1,
+        "counts": {
+         "field": 3,
+         "hidden:tool_error": 2,
+         "term": 2
+        },
+        "placeholder_prefix": "Client_"
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000002",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.001000Z",
+      "ended_at": "2027-01-15T08:00:00.002000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 54,
+      "output_tokens": 5,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "Is Client_86662ea1fdff up?"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__broken",
+           "name": "broken",
+           "arguments": {
+            "channel": "[MASKED:channel]"
+           }
+          }
+         ]
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "broken",
+         "description": "Always fails.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": "[MASKED:channel]"
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "span_id": "0000000000000003",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool broken",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "error",
+      "started_at": "2027-01-15T08:00:00.003000Z",
+      "ended_at": "2027-01-15T08:00:00.004000Z",
+      "tool_name": "broken",
+      "tool_call_id": "pyd_ai_tool_call_id__broken",
+      "error_type": "ConnectionError",
+      "error_message": "[HIDDEN:tool_error]",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {
+        "channel": "[MASKED:channel]"
+       }
+      }
+     }
+    ],
+    "end": true
+   }
+  },
+  {
+   "rules": "hide_all",
+   "fixture": "pydantic_ai_tool_turn",
+   "envelope": {
+    "tenant_ref": "team_editorial",
+    "conversation_id": "thread-1",
+    "trace_id": "0af7651916cd43dd8448eb211c80319c-0000000000000001",
+    "enduser_ref": "",
+    "ingestion_mode": "sdk",
+    "semconv_version": "emet-genai-1",
+    "resource": {
+     "service.name": "acme-reports",
+     "service.version": "1.4.0",
+     "deployment.environment.name": "development"
+    },
+    "spans": [
+     {
+      "span_id": "0000000000000001",
+      "parent_span_id": "",
+      "name": "invoke_agent agent",
+      "kind": "turn",
+      "operation": "invoke_agent",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.000000Z",
+      "ended_at": "2027-01-15T08:00:00.013000Z",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "emet.redactions": 2,
+       "emet.masking": {
+        "version": 1,
+        "hidden": [
+         "retrieval_documents",
+         "tool_arguments",
+         "tool_results",
+         "user",
+         "user_messages"
+        ],
+        "hidden_tools": 0,
+        "rules": [],
+        "fields": 0,
+        "counts": {
+         "hidden:tool_arguments": 12,
+         "hidden:tool_results": 7,
+         "hidden:user_messages": 2,
+         "secret": 2
+        }
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000002",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.001000Z",
+      "ended_at": "2027-01-15T08:00:00.002000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 110,
+      "output_tokens": 17,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "[HIDDEN:user_message]"
+          },
+          {
+           "type": "blob",
+           "mime_type": "image/png",
+           "modality": "image",
+           "content": "[image/png not sent: 48 bytes, sha256 e2870ac60b4a4694dac5044dda106330179fae5321fd1f58a1db9973c97fa123]"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "arguments": "[HIDDEN:tool_arguments]"
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "arguments": "[HIDDEN:tool_arguments]"
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed",
+           "arguments": "[HIDDEN:tool_arguments]"
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "arguments": "[HIDDEN:tool_arguments]"
+          }
+         ]
+        }
+       ],
+       "system_instructions": [
+        {
+         "type": "prompt_hash",
+         "name": "sha256",
+         "content": "e1acc691e559cad8cd24b8754e31039f949e473e022e6e3e0726166e335f5d76"
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "get_spend",
+         "description": "Returns spend for a channel.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "get_daily",
+         "description": "Returns daily spend, a non-object result.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "mark_reviewed",
+         "description": "Returns nothing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "read_config",
+         "description": "Returns text holding secrets.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "span_id": "0000000000000003",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool get_spend",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.003000Z",
+      "ended_at": "2027-01-15T08:00:00.007000Z",
+      "tool_name": "get_spend",
+      "tool_call_id": "pyd_ai_tool_call_id__get_spend",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": "[HIDDEN:tool_arguments]",
+       "result": "[HIDDEN:tool_result]"
+      }
+     },
+     {
+      "span_id": "0000000000000004",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool get_daily",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.004000Z",
+      "ended_at": "2027-01-15T08:00:00.008000Z",
+      "tool_name": "get_daily",
+      "tool_call_id": "pyd_ai_tool_call_id__get_daily",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": "[HIDDEN:tool_arguments]",
+       "result": "[HIDDEN:tool_result]"
+      }
+     },
+     {
+      "span_id": "0000000000000005",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool mark_reviewed",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.005000Z",
+      "ended_at": "2027-01-15T08:00:00.009000Z",
+      "tool_name": "mark_reviewed",
+      "tool_call_id": "pyd_ai_tool_call_id__mark_reviewed",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": "[HIDDEN:tool_arguments]",
+       "result": "[HIDDEN:tool_result]"
+      }
+     },
+     {
+      "span_id": "0000000000000006",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool read_config",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.006000Z",
+      "ended_at": "2027-01-15T08:00:00.010000Z",
+      "tool_name": "read_config",
+      "tool_call_id": "pyd_ai_tool_call_id__read_config",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": "[HIDDEN:tool_arguments]",
+       "result": "[HIDDEN:tool_result]"
+      }
+     },
+     {
+      "span_id": "0000000000000007",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.011000Z",
+      "ended_at": "2027-01-15T08:00:00.012000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 128,
+      "output_tokens": 41,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "[HIDDEN:user_message]"
+          },
+          {
+           "type": "blob",
+           "mime_type": "image/png",
+           "modality": "image",
+           "content": "[image/png not sent: 48 bytes, sha256 e2870ac60b4a4694dac5044dda106330179fae5321fd1f58a1db9973c97fa123]"
+          }
+         ]
+        },
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "arguments": "[HIDDEN:tool_arguments]"
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "arguments": "[HIDDEN:tool_arguments]"
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed",
+           "arguments": "[HIDDEN:tool_arguments]"
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "arguments": "[HIDDEN:tool_arguments]"
+          }
+         ]
+        },
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "response": "[HIDDEN:tool_result]"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "response": "[HIDDEN:tool_result]"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "response": "[HIDDEN:tool_result]"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "text",
+           "content": "{\"get_spend\": {\"spend\": 48210.55, \"currency\": \"USD\", \"channel\": \"a\"}, \"get_daily\": [6800, 7100, 6950], \"mark_reviewed\": null, \"read_config\": \"ANTHROPIC_API_KEY=[REDACTED:anthropic_key]\\nDATABASE_URL=postgres://app:[REDACTED:url_password]@db.internal:5432/spend\"}"
+          }
+         ]
+        }
+       ],
+       "system_instructions": [
+        {
+         "type": "prompt_hash",
+         "name": "sha256",
+         "content": "e1acc691e559cad8cd24b8754e31039f949e473e022e6e3e0726166e335f5d76"
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "get_spend",
+         "description": "Returns spend for a channel.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "get_daily",
+         "description": "Returns daily spend, a non-object result.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "mark_reviewed",
+         "description": "Returns nothing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "read_config",
+         "description": "Returns text holding secrets.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+         }
+        }
+       ]
+      },
+      "is_final_output": true
+     }
+    ],
+    "end": true
+   }
+  },
+  {
+   "rules": "hide_all",
+   "fixture": "pydantic_ai_failed_tool",
+   "envelope": {
+    "tenant_ref": "Team Editorial",
+    "conversation_id": "thread__42__:93bbdb27b0f52b32",
+    "trace_id": "0af7651916cd43dd8448eb211c80319c-0000000000000001",
+    "enduser_ref": "",
+    "ingestion_mode": "sdk",
+    "semconv_version": "emet-genai-1",
+    "resource": {
+     "service.name": "acme-reports",
+     "service.version": "1.4.0",
+     "deployment.environment.name": "development"
+    },
+    "spans": [
+     {
+      "span_id": "0000000000000001",
+      "parent_span_id": "",
+      "name": "invoke_agent agent",
+      "kind": "turn",
+      "operation": "invoke_agent",
+      "status": "error",
+      "started_at": "2027-01-15T08:00:00.000000Z",
+      "ended_at": "2027-01-15T08:00:00.005000Z",
+      "error_type": "ConnectionError",
+      "error_message": "[HIDDEN:tool_error]",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "emet.masking": {
+        "version": 1,
+        "hidden": [
+         "retrieval_documents",
+         "tool_arguments",
+         "tool_results",
+         "user",
+         "user_messages"
+        ],
+        "hidden_tools": 0,
+        "rules": [],
+        "fields": 0,
+        "counts": {
+         "hidden:tool_arguments": 2,
+         "hidden:tool_error": 2,
+         "hidden:user_messages": 1
+        }
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000002",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.001000Z",
+      "ended_at": "2027-01-15T08:00:00.002000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 54,
+      "output_tokens": 5,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "[HIDDEN:user_message]"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__broken",
+           "name": "broken",
+           "arguments": "[HIDDEN:tool_arguments]"
+          }
+         ]
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "broken",
+         "description": "Always fails.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "span_id": "0000000000000003",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool broken",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "error",
+      "started_at": "2027-01-15T08:00:00.003000Z",
+      "ended_at": "2027-01-15T08:00:00.004000Z",
+      "tool_name": "broken",
+      "tool_call_id": "pyd_ai_tool_call_id__broken",
+      "error_type": "ConnectionError",
+      "error_message": "[HIDDEN:tool_error]",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": "[HIDDEN:tool_arguments]"
+      }
+     }
+    ],
+    "end": true
+   }
+  },
+  {
+   "rules": "hide_arguments",
+   "fixture": "pydantic_ai_tool_turn",
+   "envelope": {
+    "tenant_ref": "team_editorial",
+    "conversation_id": "thread-1",
+    "trace_id": "0af7651916cd43dd8448eb211c80319c-0000000000000001",
+    "enduser_ref": "ada@acme.example",
+    "ingestion_mode": "sdk",
+    "semconv_version": "emet-genai-1",
+    "resource": {
+     "service.name": "acme-reports",
+     "service.version": "1.4.0",
+     "deployment.environment.name": "development"
+    },
+    "spans": [
+     {
+      "span_id": "0000000000000001",
+      "parent_span_id": "",
+      "name": "invoke_agent agent",
+      "kind": "turn",
+      "operation": "invoke_agent",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.000000Z",
+      "ended_at": "2027-01-15T08:00:00.013000Z",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "emet.redactions": 6,
+       "emet.masking": {
+        "version": 1,
+        "hidden": [
+         "tool_arguments"
+        ],
+        "hidden_tools": 0,
+        "rules": [],
+        "fields": 0,
+        "counts": {
+         "hidden:tool_arguments": 12,
+         "secret": 6
+        }
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000002",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.001000Z",
+      "ended_at": "2027-01-15T08:00:00.002000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 110,
+      "output_tokens": 17,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "What did we spend on paid search?"
+          },
+          {
+           "type": "blob",
+           "mime_type": "image/png",
+           "modality": "image",
+           "content": "[image/png not sent: 48 bytes, sha256 e2870ac60b4a4694dac5044dda106330179fae5321fd1f58a1db9973c97fa123]"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "arguments": "[HIDDEN:tool_arguments]"
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "arguments": "[HIDDEN:tool_arguments]"
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed",
+           "arguments": "[HIDDEN:tool_arguments]"
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "arguments": "[HIDDEN:tool_arguments]"
+          }
+         ]
+        }
+       ],
+       "system_instructions": [
+        {
+         "type": "prompt_hash",
+         "name": "sha256",
+         "content": "e1acc691e559cad8cd24b8754e31039f949e473e022e6e3e0726166e335f5d76"
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "get_spend",
+         "description": "Returns spend for a channel.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "get_daily",
+         "description": "Returns daily spend, a non-object result.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "mark_reviewed",
+         "description": "Returns nothing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "read_config",
+         "description": "Returns text holding secrets.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "span_id": "0000000000000003",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool get_spend",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.003000Z",
+      "ended_at": "2027-01-15T08:00:00.007000Z",
+      "tool_name": "get_spend",
+      "tool_call_id": "pyd_ai_tool_call_id__get_spend",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": "[HIDDEN:tool_arguments]",
+       "result": {
+        "spend": 48210.55,
+        "currency": "USD",
+        "channel": "a"
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000004",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool get_daily",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.004000Z",
+      "ended_at": "2027-01-15T08:00:00.008000Z",
+      "tool_name": "get_daily",
+      "tool_call_id": "pyd_ai_tool_call_id__get_daily",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": "[HIDDEN:tool_arguments]",
+       "result": "[6800,7100,6950]"
+      }
+     },
+     {
+      "span_id": "0000000000000005",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool mark_reviewed",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.005000Z",
+      "ended_at": "2027-01-15T08:00:00.009000Z",
+      "tool_name": "mark_reviewed",
+      "tool_call_id": "pyd_ai_tool_call_id__mark_reviewed",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": "[HIDDEN:tool_arguments]",
+       "result": "null"
+      }
+     },
+     {
+      "span_id": "0000000000000006",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool read_config",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.006000Z",
+      "ended_at": "2027-01-15T08:00:00.010000Z",
+      "tool_name": "read_config",
+      "tool_call_id": "pyd_ai_tool_call_id__read_config",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": "[HIDDEN:tool_arguments]",
+       "result": "ANTHROPIC_API_KEY=[REDACTED:anthropic_key]\nDATABASE_URL=postgres://app:[REDACTED:url_password]@db.internal:5432/spend"
+      }
+     },
+     {
+      "span_id": "0000000000000007",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.011000Z",
+      "ended_at": "2027-01-15T08:00:00.012000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 128,
+      "output_tokens": 41,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "What did we spend on paid search?"
+          },
+          {
+           "type": "blob",
+           "mime_type": "image/png",
+           "modality": "image",
+           "content": "[image/png not sent: 48 bytes, sha256 e2870ac60b4a4694dac5044dda106330179fae5321fd1f58a1db9973c97fa123]"
+          }
+         ]
+        },
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "arguments": "[HIDDEN:tool_arguments]"
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "arguments": "[HIDDEN:tool_arguments]"
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed",
+           "arguments": "[HIDDEN:tool_arguments]"
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "arguments": "[HIDDEN:tool_arguments]"
+          }
+         ]
+        },
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "response": {
+            "spend": 48210.55,
+            "currency": "USD",
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "response": "[6800, 7100, 6950]"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "response": "ANTHROPIC_API_KEY=[REDACTED:anthropic_key]\nDATABASE_URL=postgres://app:[REDACTED:url_password]@db.internal:5432/spend"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "text",
+           "content": "{\"get_spend\": {\"spend\": 48210.55, \"currency\": \"USD\", \"channel\": \"a\"}, \"get_daily\": [6800, 7100, 6950], \"mark_reviewed\": null, \"read_config\": \"ANTHROPIC_API_KEY=[REDACTED:anthropic_key]\\nDATABASE_URL=postgres://app:[REDACTED:url_password]@db.internal:5432/spend\"}"
+          }
+         ]
+        }
+       ],
+       "system_instructions": [
+        {
+         "type": "prompt_hash",
+         "name": "sha256",
+         "content": "e1acc691e559cad8cd24b8754e31039f949e473e022e6e3e0726166e335f5d76"
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "get_spend",
+         "description": "Returns spend for a channel.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "get_daily",
+         "description": "Returns daily spend, a non-object result.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "mark_reviewed",
+         "description": "Returns nothing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "read_config",
+         "description": "Returns text holding secrets.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+         }
+        }
+       ]
+      },
+      "is_final_output": true
+     }
+    ],
+    "end": true
+   }
+  },
+  {
+   "rules": "hide_arguments",
+   "fixture": "pydantic_ai_failed_tool",
+   "envelope": {
+    "tenant_ref": "Team Editorial",
+    "conversation_id": "thread__42__:93bbdb27b0f52b32",
+    "trace_id": "0af7651916cd43dd8448eb211c80319c-0000000000000001",
+    "enduser_ref": "",
+    "ingestion_mode": "sdk",
+    "semconv_version": "emet-genai-1",
+    "resource": {
+     "service.name": "acme-reports",
+     "service.version": "1.4.0",
+     "deployment.environment.name": "development"
+    },
+    "spans": [
+     {
+      "span_id": "0000000000000001",
+      "parent_span_id": "",
+      "name": "invoke_agent agent",
+      "kind": "turn",
+      "operation": "invoke_agent",
+      "status": "error",
+      "started_at": "2027-01-15T08:00:00.000000Z",
+      "ended_at": "2027-01-15T08:00:00.005000Z",
+      "error_type": "ConnectionError",
+      "error_message": "[HIDDEN:tool_error]",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "emet.masking": {
+        "version": 1,
+        "hidden": [
+         "tool_arguments"
+        ],
+        "hidden_tools": 0,
+        "rules": [],
+        "fields": 0,
+        "counts": {
+         "hidden:tool_arguments": 2,
+         "hidden:tool_error": 2
+        }
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000002",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.001000Z",
+      "ended_at": "2027-01-15T08:00:00.002000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 54,
+      "output_tokens": 5,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "Is paid search up?"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__broken",
+           "name": "broken",
+           "arguments": "[HIDDEN:tool_arguments]"
+          }
+         ]
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "broken",
+         "description": "Always fails.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "span_id": "0000000000000003",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool broken",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "error",
+      "started_at": "2027-01-15T08:00:00.003000Z",
+      "ended_at": "2027-01-15T08:00:00.004000Z",
+      "tool_name": "broken",
+      "tool_call_id": "pyd_ai_tool_call_id__broken",
+      "error_type": "ConnectionError",
+      "error_message": "[HIDDEN:tool_error]",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": "[HIDDEN:tool_arguments]"
+      }
+     }
+    ],
+    "end": true
+   }
+  },
+  {
+   "rules": "hide_one_tool",
+   "fixture": "pydantic_ai_tool_turn",
+   "envelope": {
+    "tenant_ref": "team_editorial",
+    "conversation_id": "thread-1",
+    "trace_id": "0af7651916cd43dd8448eb211c80319c-0000000000000001",
+    "enduser_ref": "ada@acme.example",
+    "ingestion_mode": "sdk",
+    "semconv_version": "emet-genai-1",
+    "resource": {
+     "service.name": "acme-reports",
+     "service.version": "1.4.0",
+     "deployment.environment.name": "development"
+    },
+    "spans": [
+     {
+      "span_id": "0000000000000001",
+      "parent_span_id": "",
+      "name": "invoke_agent agent",
+      "kind": "turn",
+      "operation": "invoke_agent",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.000000Z",
+      "ended_at": "2027-01-15T08:00:00.013000Z",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "emet.redactions": 6,
+       "emet.masking": {
+        "version": 1,
+        "hidden": [],
+        "hidden_tools": 1,
+        "rules": [],
+        "fields": 0,
+        "counts": {
+         "hidden:tool_arguments": 3,
+         "hidden:tool_results": 2,
+         "secret": 6
+        }
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000002",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.001000Z",
+      "ended_at": "2027-01-15T08:00:00.002000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 110,
+      "output_tokens": 17,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "What did we spend on paid search?"
+          },
+          {
+           "type": "blob",
+           "mime_type": "image/png",
+           "modality": "image",
+           "content": "[image/png not sent: 48 bytes, sha256 e2870ac60b4a4694dac5044dda106330179fae5321fd1f58a1db9973c97fa123]"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "arguments": "[HIDDEN:tool_arguments]"
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "arguments": {}
+          }
+         ]
+        }
+       ],
+       "system_instructions": [
+        {
+         "type": "prompt_hash",
+         "name": "sha256",
+         "content": "e1acc691e559cad8cd24b8754e31039f949e473e022e6e3e0726166e335f5d76"
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "get_spend",
+         "description": "Returns spend for a channel.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "get_daily",
+         "description": "Returns daily spend, a non-object result.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "mark_reviewed",
+         "description": "Returns nothing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "read_config",
+         "description": "Returns text holding secrets.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "span_id": "0000000000000003",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool get_spend",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.003000Z",
+      "ended_at": "2027-01-15T08:00:00.007000Z",
+      "tool_name": "get_spend",
+      "tool_call_id": "pyd_ai_tool_call_id__get_spend",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": "[HIDDEN:tool_arguments]",
+       "result": "[HIDDEN:tool_result]"
+      }
+     },
+     {
+      "span_id": "0000000000000004",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool get_daily",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.004000Z",
+      "ended_at": "2027-01-15T08:00:00.008000Z",
+      "tool_name": "get_daily",
+      "tool_call_id": "pyd_ai_tool_call_id__get_daily",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {
+        "channel": "a"
+       },
+       "result": "[6800,7100,6950]"
+      }
+     },
+     {
+      "span_id": "0000000000000005",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool mark_reviewed",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.005000Z",
+      "ended_at": "2027-01-15T08:00:00.009000Z",
+      "tool_name": "mark_reviewed",
+      "tool_call_id": "pyd_ai_tool_call_id__mark_reviewed",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {
+        "channel": "a"
+       },
+       "result": "null"
+      }
+     },
+     {
+      "span_id": "0000000000000006",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool read_config",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.006000Z",
+      "ended_at": "2027-01-15T08:00:00.010000Z",
+      "tool_name": "read_config",
+      "tool_call_id": "pyd_ai_tool_call_id__read_config",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {},
+       "result": "ANTHROPIC_API_KEY=[REDACTED:anthropic_key]\nDATABASE_URL=postgres://app:[REDACTED:url_password]@db.internal:5432/spend"
+      }
+     },
+     {
+      "span_id": "0000000000000007",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.011000Z",
+      "ended_at": "2027-01-15T08:00:00.012000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 128,
+      "output_tokens": 41,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "What did we spend on paid search?"
+          },
+          {
+           "type": "blob",
+           "mime_type": "image/png",
+           "modality": "image",
+           "content": "[image/png not sent: 48 bytes, sha256 e2870ac60b4a4694dac5044dda106330179fae5321fd1f58a1db9973c97fa123]"
+          }
+         ]
+        },
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "arguments": "[HIDDEN:tool_arguments]"
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "arguments": {}
+          }
+         ]
+        },
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "response": "[HIDDEN:tool_result]"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "response": "[6800, 7100, 6950]"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "response": "ANTHROPIC_API_KEY=[REDACTED:anthropic_key]\nDATABASE_URL=postgres://app:[REDACTED:url_password]@db.internal:5432/spend"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "text",
+           "content": "{\"get_spend\": {\"spend\": 48210.55, \"currency\": \"USD\", \"channel\": \"a\"}, \"get_daily\": [6800, 7100, 6950], \"mark_reviewed\": null, \"read_config\": \"ANTHROPIC_API_KEY=[REDACTED:anthropic_key]\\nDATABASE_URL=postgres://app:[REDACTED:url_password]@db.internal:5432/spend\"}"
+          }
+         ]
+        }
+       ],
+       "system_instructions": [
+        {
+         "type": "prompt_hash",
+         "name": "sha256",
+         "content": "e1acc691e559cad8cd24b8754e31039f949e473e022e6e3e0726166e335f5d76"
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "get_spend",
+         "description": "Returns spend for a channel.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "get_daily",
+         "description": "Returns daily spend, a non-object result.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "mark_reviewed",
+         "description": "Returns nothing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "read_config",
+         "description": "Returns text holding secrets.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+         }
+        }
+       ]
+      },
+      "is_final_output": true
+     }
+    ],
+    "end": true
+   }
+  },
+  {
+   "rules": "hide_one_tool",
+   "fixture": "pydantic_ai_failed_tool",
+   "envelope": {
+    "tenant_ref": "Team Editorial",
+    "conversation_id": "thread__42__:93bbdb27b0f52b32",
+    "trace_id": "0af7651916cd43dd8448eb211c80319c-0000000000000001",
+    "enduser_ref": "",
+    "ingestion_mode": "sdk",
+    "semconv_version": "emet-genai-1",
+    "resource": {
+     "service.name": "acme-reports",
+     "service.version": "1.4.0",
+     "deployment.environment.name": "development"
+    },
+    "spans": [
+     {
+      "span_id": "0000000000000001",
+      "parent_span_id": "",
+      "name": "invoke_agent agent",
+      "kind": "turn",
+      "operation": "invoke_agent",
+      "status": "error",
+      "started_at": "2027-01-15T08:00:00.000000Z",
+      "ended_at": "2027-01-15T08:00:00.005000Z",
+      "error_type": "ConnectionError",
+      "error_message": "[HIDDEN:tool_error]",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "emet.masking": {
+        "version": 1,
+        "hidden": [],
+        "hidden_tools": 1,
+        "rules": [],
+        "fields": 0,
+        "counts": {
+         "hidden:tool_arguments": 2,
+         "hidden:tool_error": 2
+        }
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000002",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.001000Z",
+      "ended_at": "2027-01-15T08:00:00.002000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 54,
+      "output_tokens": 5,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "Is paid search up?"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__broken",
+           "name": "broken",
+           "arguments": "[HIDDEN:tool_arguments]"
+          }
+         ]
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "broken",
+         "description": "Always fails.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "span_id": "0000000000000003",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool broken",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "error",
+      "started_at": "2027-01-15T08:00:00.003000Z",
+      "ended_at": "2027-01-15T08:00:00.004000Z",
+      "tool_name": "broken",
+      "tool_call_id": "pyd_ai_tool_call_id__broken",
+      "error_type": "ConnectionError",
+      "error_message": "[HIDDEN:tool_error]",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": "[HIDDEN:tool_arguments]"
+      }
+     }
+    ],
+    "end": true
+   }
+  },
+  {
+   "rules": "email",
+   "fixture": "pydantic_ai_tool_turn",
+   "envelope": {
+    "tenant_ref": "team_editorial",
+    "conversation_id": "thread-1",
+    "trace_id": "0af7651916cd43dd8448eb211c80319c-0000000000000001",
+    "enduser_ref": "[REDACTED:email]",
+    "ingestion_mode": "sdk",
+    "semconv_version": "emet-genai-1",
+    "resource": {
+     "service.name": "acme-reports",
+     "service.version": "1.4.0",
+     "deployment.environment.name": "development"
+    },
+    "spans": [
+     {
+      "span_id": "0000000000000001",
+      "parent_span_id": "",
+      "name": "invoke_agent agent",
+      "kind": "turn",
+      "operation": "invoke_agent",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.000000Z",
+      "ended_at": "2027-01-15T08:00:00.013000Z",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "emet.redactions": 7,
+       "emet.masking": {
+        "version": 1,
+        "hidden": [],
+        "hidden_tools": 0,
+        "rules": [
+         "email"
+        ],
+        "fields": 0,
+        "counts": {
+         "email": 1,
+         "secret": 6
+        }
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000002",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.001000Z",
+      "ended_at": "2027-01-15T08:00:00.002000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 110,
+      "output_tokens": 17,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "What did we spend on paid search?"
+          },
+          {
+           "type": "blob",
+           "mime_type": "image/png",
+           "modality": "image",
+           "content": "[image/png not sent: 48 bytes, sha256 e2870ac60b4a4694dac5044dda106330179fae5321fd1f58a1db9973c97fa123]"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "arguments": {}
+          }
+         ]
+        }
+       ],
+       "system_instructions": [
+        {
+         "type": "prompt_hash",
+         "name": "sha256",
+         "content": "e1acc691e559cad8cd24b8754e31039f949e473e022e6e3e0726166e335f5d76"
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "get_spend",
+         "description": "Returns spend for a channel.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "get_daily",
+         "description": "Returns daily spend, a non-object result.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "mark_reviewed",
+         "description": "Returns nothing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "read_config",
+         "description": "Returns text holding secrets.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "span_id": "0000000000000003",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool get_spend",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.003000Z",
+      "ended_at": "2027-01-15T08:00:00.007000Z",
+      "tool_name": "get_spend",
+      "tool_call_id": "pyd_ai_tool_call_id__get_spend",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {
+        "channel": "a"
+       },
+       "result": {
+        "spend": 48210.55,
+        "currency": "USD",
+        "channel": "a"
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000004",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool get_daily",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.004000Z",
+      "ended_at": "2027-01-15T08:00:00.008000Z",
+      "tool_name": "get_daily",
+      "tool_call_id": "pyd_ai_tool_call_id__get_daily",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {
+        "channel": "a"
+       },
+       "result": "[6800,7100,6950]"
+      }
+     },
+     {
+      "span_id": "0000000000000005",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool mark_reviewed",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.005000Z",
+      "ended_at": "2027-01-15T08:00:00.009000Z",
+      "tool_name": "mark_reviewed",
+      "tool_call_id": "pyd_ai_tool_call_id__mark_reviewed",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {
+        "channel": "a"
+       },
+       "result": "null"
+      }
+     },
+     {
+      "span_id": "0000000000000006",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool read_config",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.006000Z",
+      "ended_at": "2027-01-15T08:00:00.010000Z",
+      "tool_name": "read_config",
+      "tool_call_id": "pyd_ai_tool_call_id__read_config",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {},
+       "result": "ANTHROPIC_API_KEY=[REDACTED:anthropic_key]\nDATABASE_URL=postgres://app:[REDACTED:url_password]@db.internal:5432/spend"
+      }
+     },
+     {
+      "span_id": "0000000000000007",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.011000Z",
+      "ended_at": "2027-01-15T08:00:00.012000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 128,
+      "output_tokens": 41,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "What did we spend on paid search?"
+          },
+          {
+           "type": "blob",
+           "mime_type": "image/png",
+           "modality": "image",
+           "content": "[image/png not sent: 48 bytes, sha256 e2870ac60b4a4694dac5044dda106330179fae5321fd1f58a1db9973c97fa123]"
+          }
+         ]
+        },
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed",
+           "arguments": {
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "arguments": {}
+          }
+         ]
+        },
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__get_spend",
+           "name": "get_spend",
+           "response": {
+            "spend": 48210.55,
+            "currency": "USD",
+            "channel": "a"
+           }
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__get_daily",
+           "name": "get_daily",
+           "response": "[6800, 7100, 6950]"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__mark_reviewed",
+           "name": "mark_reviewed"
+          },
+          {
+           "type": "tool_call_response",
+           "id": "pyd_ai_tool_call_id__read_config",
+           "name": "read_config",
+           "response": "ANTHROPIC_API_KEY=[REDACTED:anthropic_key]\nDATABASE_URL=postgres://app:[REDACTED:url_password]@db.internal:5432/spend"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "text",
+           "content": "{\"get_spend\": {\"spend\": 48210.55, \"currency\": \"USD\", \"channel\": \"a\"}, \"get_daily\": [6800, 7100, 6950], \"mark_reviewed\": null, \"read_config\": \"ANTHROPIC_API_KEY=[REDACTED:anthropic_key]\\nDATABASE_URL=postgres://app:[REDACTED:url_password]@db.internal:5432/spend\"}"
+          }
+         ]
+        }
+       ],
+       "system_instructions": [
+        {
+         "type": "prompt_hash",
+         "name": "sha256",
+         "content": "e1acc691e559cad8cd24b8754e31039f949e473e022e6e3e0726166e335f5d76"
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "get_spend",
+         "description": "Returns spend for a channel.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "get_daily",
+         "description": "Returns daily spend, a non-object result.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "mark_reviewed",
+         "description": "Returns nothing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        },
+        {
+         "type": "function",
+         "name": "read_config",
+         "description": "Returns text holding secrets.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+         }
+        }
+       ]
+      },
+      "is_final_output": true
+     }
+    ],
+    "end": true
+   }
+  },
+  {
+   "rules": "email",
+   "fixture": "pydantic_ai_failed_tool",
+   "envelope": {
+    "tenant_ref": "Team Editorial",
+    "conversation_id": "thread__42__:93bbdb27b0f52b32",
+    "trace_id": "0af7651916cd43dd8448eb211c80319c-0000000000000001",
+    "enduser_ref": "",
+    "ingestion_mode": "sdk",
+    "semconv_version": "emet-genai-1",
+    "resource": {
+     "service.name": "acme-reports",
+     "service.version": "1.4.0",
+     "deployment.environment.name": "development"
+    },
+    "spans": [
+     {
+      "span_id": "0000000000000001",
+      "parent_span_id": "",
+      "name": "invoke_agent agent",
+      "kind": "turn",
+      "operation": "invoke_agent",
+      "status": "error",
+      "started_at": "2027-01-15T08:00:00.000000Z",
+      "ended_at": "2027-01-15T08:00:00.005000Z",
+      "error_type": "ConnectionError",
+      "error_message": "could not reach postgres://app:[REDACTED:url_password]@db.internal:5432/spend",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "emet.redactions": 2,
+       "emet.masking": {
+        "version": 1,
+        "hidden": [],
+        "hidden_tools": 0,
+        "rules": [
+         "email"
+        ],
+        "fields": 0,
+        "counts": {
+         "secret": 2
+        }
+       }
+      }
+     },
+     {
+      "span_id": "0000000000000002",
+      "parent_span_id": "0000000000000001",
+      "name": "chat test",
+      "kind": "model",
+      "operation": "chat",
+      "status": "ok",
+      "started_at": "2027-01-15T08:00:00.001000Z",
+      "ended_at": "2027-01-15T08:00:00.002000Z",
+      "model_name": "test",
+      "provider": "test",
+      "input_tokens": 54,
+      "output_tokens": 5,
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent",
+       "gen_ai.request.model": "test"
+      },
+      "payload": {
+       "input_messages": [
+        {
+         "role": "user",
+         "parts": [
+          {
+           "type": "text",
+           "content": "Is paid search up?"
+          }
+         ]
+        }
+       ],
+       "output_messages": [
+        {
+         "role": "assistant",
+         "parts": [
+          {
+           "type": "tool_call",
+           "id": "pyd_ai_tool_call_id__broken",
+           "name": "broken",
+           "arguments": {
+            "channel": "a"
+           }
+          }
+         ]
+        }
+       ],
+       "tool_definitions": [
+        {
+         "type": "function",
+         "name": "broken",
+         "description": "Always fails.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "channel": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "channel"
+          ],
+          "type": "object"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "span_id": "0000000000000003",
+      "parent_span_id": "0000000000000001",
+      "name": "execute_tool broken",
+      "kind": "tool",
+      "operation": "execute_tool",
+      "status": "error",
+      "started_at": "2027-01-15T08:00:00.003000Z",
+      "ended_at": "2027-01-15T08:00:00.004000Z",
+      "tool_name": "broken",
+      "tool_call_id": "pyd_ai_tool_call_id__broken",
+      "error_type": "ConnectionError",
+      "error_message": "could not reach postgres://app:[REDACTED:url_password]@db.internal:5432/spend",
+      "attributes": {
+       "gen_ai.agent.call.id": "agent-call-1",
+       "gen_ai.agent.name": "agent"
+      },
+      "payload": {
+       "arguments": {
+        "channel": "a"
+       }
+      }
+     }
+    ],
+    "end": true
+   }
+  }
+ ]
+}

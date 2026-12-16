@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `configure({ redaction: new Redaction({ ... }) })` masks your own data inside your process before a turn is sent, as in the Python SDK: `hide` withholds tool arguments, tool results, retrieval documents, the user's messages or the user; `hideTools` withholds every call to named tools; `terms` gives each client a stable placeholder keyed with your secret, the same one the Python SDK gives; `patterns`, `pii` and `fields` mask by regular expression, the built-in email pattern or JSON key; and `mask` runs your own function last, sync or async. A turn whose `mask` function fails is skipped as `mask_failed`, never sent unmasked.
+- The `EMET_HIDE_*` variables add hiding without a code change, and `EMET_REDACTION_KEY` holds the key for `terms`. A hiding variable that is unknown, or not true or false, turns Emet off.
+- A turn sent with `redaction` carries `emet.masking`: which rules ran and how often, never what they matched. With no `redaction`, what is sent is unchanged.
 - Delivery results carry `no_evidence`, as Emet reports it: true when the turn's conversation has no tool result or retrieved document, so Emet cannot check its answers. The SDK logs it with the turn's other problems. What counts as captured is unchanged. An Emet that does not report it leaves it false.
 - The README shows how to send context that lives in the prompt as a retrieval span.
 

@@ -32,6 +32,12 @@ npm run fixtures:record && npm run fixtures:update
 
 Recording twice gives the same files: ids are numbered, and clocks follow the order of the spans.
 
+`redaction_vectors.json` and `masking_vectors.json` hold what the Python SDK returns for the same inputs, so the two SDKs redact alike. Never edit an expected value: change an input, in `masking_inputs.json` or the first column of `redaction_vectors.json`, and record them again from a checkout of emet-py, which the masking file names by commit:
+
+```sh
+uv run --project ../emet-py python scripts/record-vectors.py ../emet-py
+```
+
 ## Pull requests
 
 - One change per pull request, with tests.

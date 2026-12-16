@@ -1,9 +1,20 @@
 /** Builds Emet's v1 envelope from a captured turn's GenAI spans, following the OpenTelemetry GenAI conventions. */
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { type Attributes, type AttributeValue, type HrTime, SpanStatusCode } from "@opentelemetry/api";
 import type { ReadableSpan } from "@opentelemetry/sdk-trace-base";
-import { bounded, CONVERSATION_ID_MAX, codePoints, head, identifier, SPAN_ID_MAX, TRACE_ID_MAX } from "./ids.js";
-import { isObject, parseJson, pythonDumps, utf8Length } from "./json.js";
+import { countHidden, Hiding, type Message } from "./hiding.js";
+import {
+  bounded,
+  byCodePoint,
+  CONVERSATION_ID_MAX,
+  codePoints,
+  head,
+  identifier,
+  SPAN_ID_MAX,
+  TRACE_ID_MAX,
+} from "./ids.js";
+import { isObject, parseJson, pythonDumps, pythonStr, utf8Length } from "./json.js";
+import { HIDDEN_TOOL_ERROR, HIDE_PLACEHOLDERS, type Redaction } from "./masking.js";
 import { cleanText, mediaDescriptor, pythonRstrip, Scrubber } from "./redact.js";
 import type { CapturedTurn } from "./turn.js";
 import { VERSION } from "./version.js";
@@ -94,7 +105,12 @@ export class TurnSkipped extends Error {
 }
 
 /** Returns the envelope for one turn, or throws TurnSkipped when it has nothing Emet can take. */
-export function buildEnvelope(captured: CapturedTurn, secrets: readonly string[] = []): Envelope {
+export function buildEnvelope(
+  captured: CapturedTurn,
+  secrets: readonly string[] = [],
+  redaction?: Redaction,
+  serviceName?: string,
+): Envelope {
   const { info } = captured;
   if (captured.skipped) throw new TurnSkipped(captured.skipped);
   if (!info.tenantRef || !info.conversationId) throw new TurnSkipped("missing_turn_value");
@@ -123,7 +139,14 @@ export function buildEnvelope(captured: CapturedTurn, secrets: readonly string[]
   const root = tops.find((s) => TURN_OPERATIONS.has(String(s.attributes[OPERATION]))) ?? tops[0] ?? first;
   const startedAt = isoTime(earliest(candidates.map((s) => nanos(s.startTime))));
   const endedAt = isoTime(latest(candidates.map(endNanos)));
-  const scrub = new Scrubber(secrets);
+  const scrub = new Scrubber(secrets, redaction);
+  const hiding = redaction && hidingFor(candidates, redaction);
+  // A hidden tool's error is repeated on the spans it passed through
+  const hiddenErrors = new Set<string>();
+  for (const span of hiding ? candidates : []) {
+    if (!hiding || !errorMessage(span) || !hidesToolData(span, hiding)) continue;
+    for (let id = spanId(span); id && !hiddenErrors.has(id); id = parents.get(id) ?? "") hiddenErrors.add(id);
+  }
   const out: EnvelopeSpan[] = [];
   let rootId = spanId(root);
   if (!TURN_OPERATIONS.has(String(root.attributes[OPERATION]))) {
@@ -140,7 +163,7 @@ export function buildEnvelope(captured: CapturedTurn, secrets: readonly string[]
     });
   }
   for (const span of candidates) {
-    const entry = toEntry(span, scrub);
+    const entry = toEntry(span, scrub, hiding, hiddenErrors.has(spanId(span)));
     if (entry.span_id === rootId) {
       Object.assign(entry, { kind: "turn", started_at: startedAt, ended_at: endedAt });
       delete entry.payload;
@@ -150,27 +173,77 @@ export function buildEnvelope(captured: CapturedTurn, secrets: readonly string[]
     out.push(entry);
   }
   markFinalOutput(out, new Map(candidates.map((s) => [spanId(s), endNanos(s)])));
-  const turnEntry = out.find((entry) => entry.span_id === rootId);
-  if (scrub.redactions && turnEntry) {
-    turnEntry.attributes = { ...turnEntry.attributes, "emet.redactions": scrub.redactions };
-  }
 
   const envelope: Envelope = {
     tenant_ref: info.tenantRef,
-    conversation_id: identifier(info.conversationId, CONVERSATION_ID_MAX),
+    conversation_id: maskedId(info.conversationId, redaction, scrub, CONVERSATION_ID_MAX),
     trace_id: identifier(`${root.spanContext().traceId}-${rootId}`, TRACE_ID_MAX),
-    enduser_ref: info.user && codePoints(info.user) <= 255 ? info.user : "",
+    enduser_ref: enduser(info.user, redaction, scrub),
     ingestion_mode: "sdk",
     semconv_version: SEMCONV_VERSION,
-    resource: new Scrubber(secrets).value(resource(root)) as Record<string, string>,
+    resource: resource(root, scrub, redaction, serviceName),
     spans: out,
     end: true,
   };
   const session = root.attributes["session.id"];
   if (typeof session === "string" && session) {
     envelope.session_ref = new Scrubber(secrets).text(bounded(session, 255));
+    const masked = redaction ? scrub.text(session) : session;
+    if (redaction && masked !== session) {
+      envelope.session_ref = `${bounded(masked, 255 - 17)}:${keyedDigest(session, redaction, scrub)}`;
+    }
+  }
+  // Last, once every value has been through the rules and counted
+  const marks: Record<string, unknown> = {};
+  if (scrub.redactions) marks["emet.redactions"] = scrub.redactions;
+  if (redaction) marks["emet.masking"] = redaction.manifest(scrub.counts, hiding?.tools.size);
+  const turnEntry = out.find((entry) => entry.span_id === rootId);
+  if (turnEntry && Object.keys(marks).length) {
+    // Emet refuses a span over the limit, so the marks take their room from the span's own attributes
+    const room = ATTRIBUTES_MAX_BYTES - utf8Length(pythonDumps(marks));
+    turnEntry.attributes = { ...withinBytes(turnEntry.attributes ?? {}, room), ...marks };
   }
   return envelope;
+}
+
+/**
+ * An id after masking. When a rule changed it, a keyed digest of the raw id keeps distinct ids distinct. The digest is
+ * keyed with the masking key, or else the application key, so it cannot be reversed by guessing.
+ */
+function maskedId(raw: string, redaction: Redaction | undefined, scrub: Scrubber, limit: number): string {
+  const masked = redaction ? scrub.text(raw) : raw;
+  if (!redaction || masked === raw) return identifier(raw, limit);
+  return identifier(`${head(masked, limit - 17)}:${keyedDigest(raw, redaction, scrub)}`, limit);
+}
+
+const keyedDigest = (raw: string, redaction: Redaction, scrub: Scrubber): string =>
+  createHmac("sha256", redaction.key ?? scrub.secrets[0] ?? "")
+    .update(raw, "utf8")
+    .digest("hex")
+    .slice(0, 16);
+
+function enduser(user: string | null, redaction: Redaction | undefined, scrub: Scrubber): string {
+  if (!user || redaction?.hides("user")) return "";
+  const sent = redaction ? scrub.text(user) : user;
+  return codePoints(sent) <= 255 ? sent : "";
+}
+
+function hidingFor(spans: readonly ReadableSpan[], redaction: Redaction): Hiding {
+  const hiding = new Hiding(redaction);
+  if (!redaction.hideTools.size) return hiding;
+  for (const { attributes } of spans) {
+    hiding.seeTool(attributes["gen_ai.tool.name"], attributes["gen_ai.tool.call.id"]);
+    for (const attribute of ["gen_ai.input.messages", "gen_ai.output.messages"]) {
+      hiding.seeMessages(toMessages(decode(attributes[attribute])) ?? []);
+    }
+  }
+  return hiding;
+}
+
+function hidesToolData(span: ReadableSpan, hiding: Hiding): boolean {
+  const attrs = span.attributes;
+  if (OPERATION_KINDS[String(attrs[OPERATION])] !== "tool") return false;
+  return hiding.toolData(attrs["gen_ai.tool.name"], attrs["gen_ai.tool.call.id"]);
 }
 
 // Math.min and Math.max do not take bigints
@@ -206,7 +279,7 @@ function tokens(value: unknown): number | undefined {
   return Math.min(value, MAX_TOKENS);
 }
 
-function toEntry(span: ReadableSpan, scrub: Scrubber): EnvelopeSpan {
+function toEntry(span: ReadableSpan, scrub: Scrubber, hiding?: Hiding, hideError = false): EnvelopeSpan {
   const attrs = span.attributes;
   const operation = String(attrs[OPERATION]);
   const kind = OPERATION_KINDS[operation] ?? "unknown";
@@ -247,39 +320,41 @@ function toEntry(span: ReadableSpan, scrub: Scrubber): EnvelopeSpan {
       typeof reasons === "string" ? Array.from(reasons)[0] : Array.isArray(reasons) ? reasons[0] : undefined;
     if (typeof reason === "string") entry.finish_reason = head(scrub.text(reason), 32);
   }
-  Object.assign(entry, errorOf(span, scrub));
+  Object.assign(entry, errorOf(span, scrub, hideError));
   const attributes = keptAttributes(attrs, scrub);
   if (Object.keys(attributes).length) entry.attributes = attributes;
-  const payload = payloadOf(kind, attrs, scrub);
+  const payload = payloadOf(kind, attrs, scrub, hiding);
   if (Object.keys(payload).length) entry.payload = payload;
   return entry;
 }
 
-function errorOf(span: ReadableSpan, scrub: Scrubber): { error_type?: string; error_message?: string } {
-  if (span.status.code !== SpanStatusCode.ERROR) return {};
-  const event = span.events.find((e) => e.name === "exception");
-  const eventAttrs: Attributes = event?.attributes ?? {};
-  const errorType = text(either(eventAttrs["exception.type"], span.attributes["error.type"]), 64);
+const exceptionOf = (span: ReadableSpan): Attributes =>
+  span.events.find((e) => e.name === "exception")?.attributes ?? {};
+
+function errorMessage(span: ReadableSpan): string {
+  if (span.status.code !== SpanStatusCode.ERROR) return "";
+  let message = text(either(exceptionOf(span)["exception.message"], span.status.message), 10000);
   // The stack trace is never sent: it names files and local variables
-  let message = text(either(eventAttrs["exception.message"], span.status.message), 10000);
   for (const marker of STACK_STARTS) message = message.split(marker)[0] ?? "";
-  message = pythonRstrip(message);
-  const result: { error_type?: string; error_message?: string } = {};
-  if (errorType) result.error_type = scrub.text(errorType);
-  if (message) result.error_message = scrub.text(message);
-  return result;
+  return pythonRstrip(message);
 }
 
-/** Python's sorted() order: by code point, where JavaScript's default compares UTF-16 units. */
-const byCodePoint = (a: string, b: string): number => {
-  const left = Array.from(a);
-  const right = Array.from(b);
-  for (let i = 0; i < Math.min(left.length, right.length); i++) {
-    const diff = (left[i]?.codePointAt(0) ?? 0) - (right[i]?.codePointAt(0) ?? 0);
-    if (diff) return diff;
-  }
-  return left.length - right.length;
-};
+function errorOf(
+  span: ReadableSpan,
+  scrub: Scrubber,
+  hideMessage: boolean,
+): { error_type?: string; error_message?: string } {
+  if (span.status.code !== SpanStatusCode.ERROR) return {};
+  const errorType = text(either(exceptionOf(span)["exception.type"], span.attributes["error.type"]), 64);
+  const message = errorMessage(span);
+  const result: { error_type?: string; error_message?: string } = {};
+  if (errorType) result.error_type = scrub.text(errorType);
+  if (message && hideMessage) {
+    result.error_message = HIDDEN_TOOL_ERROR;
+    countHidden(scrub.counts, "tool_error");
+  } else if (message) result.error_message = scrub.text(message);
+  return result;
+}
 
 function keptAttributes(attrs: Attributes, scrub: Scrubber): Record<string, unknown> {
   const kept: Record<string, unknown> = {};
@@ -295,16 +370,22 @@ function keptAttributes(attrs: Attributes, scrub: Scrubber): Record<string, unkn
   const clipped: Record<string, unknown> = Object.fromEntries(
     Object.entries(scrubbed).map(([key, value]) => [key, Array.isArray(value) ? value.map(clip) : clip(value)]),
   );
-  while (Object.keys(clipped).length && utf8Length(pythonDumps(clipped)) > ATTRIBUTES_MAX_BYTES) {
+  return withinBytes(clipped, ATTRIBUTES_MAX_BYTES);
+}
+
+/** Drops the largest attributes until the rest take no more than maxBytes. */
+function withinBytes(attributes: Record<string, unknown>, maxBytes: number): Record<string, unknown> {
+  const kept = { ...attributes };
+  while (Object.keys(kept).length && utf8Length(pythonDumps(kept)) > maxBytes) {
     let largest = "";
     let size = -1;
-    for (const [key, value] of Object.entries(clipped)) {
+    for (const [key, value] of Object.entries(kept)) {
       const length = codePoints(pythonDumps(value));
       if (length > size) [largest, size] = [key, length];
     }
-    delete clipped[largest];
+    delete kept[largest];
   }
-  return clipped;
+  return kept;
 }
 
 /** Returns a JSON attribute as the value it encodes, or the raw value when it is not JSON. */
@@ -326,14 +407,21 @@ function objectOrString(value: unknown): unknown {
   return pythonDumps(value);
 }
 
-function payloadOf(kind: string, attrs: Attributes, scrub: Scrubber): Record<string, unknown> {
+function payloadOf(kind: string, attrs: Attributes, scrub: Scrubber, hiding?: Hiding): Record<string, unknown> {
+  const hides = (category: keyof typeof HIDE_PLACEHOLDERS) => hiding?.redaction.hides(category) ?? false;
+  const hidden = (category: keyof typeof HIDE_PLACEHOLDERS) => {
+    countHidden(scrub.counts, category);
+    return HIDE_PLACEHOLDERS[category];
+  };
   const payload: Record<string, unknown> = {};
   if (kind === "tool") {
-    for (const [key, attribute] of [
-      ["arguments", "gen_ai.tool.call.arguments"],
-      ["result", "gen_ai.tool.call.result"],
+    const wholeTool = hiding?.tool(attrs["gen_ai.tool.name"], attrs["gen_ai.tool.call.id"]);
+    for (const [key, attribute, category] of [
+      ["arguments", "gen_ai.tool.call.arguments", "tool_arguments"],
+      ["result", "gen_ai.tool.call.result", "tool_results"],
     ] as const) {
-      if (attrs[attribute] !== undefined) payload[key] = objectOrString(attrs[attribute]);
+      if (attrs[attribute] === undefined) continue;
+      payload[key] = wholeTool || hides(category) ? hidden(category) : objectOrString(attrs[attribute]);
     }
   } else if (kind === "model") {
     const systemTexts: string[] = [];
@@ -343,6 +431,7 @@ function payloadOf(kind: string, attrs: Attributes, scrub: Scrubber): Record<str
     ] as const) {
       let messages = toMessages(decode(attrs[attribute]));
       if (messages === null) continue;
+      hiding?.messages(messages, scrub.counts);
       if (key === "input_messages") {
         systemTexts.push(...messages.filter((m) => m.role === "system").flatMap((m) => partTexts(m.parts)));
         messages = messages.filter((m) => m.role !== "system");
@@ -361,8 +450,12 @@ function payloadOf(kind: string, attrs: Attributes, scrub: Scrubber): Record<str
   } else if (kind === "retrieval" || kind === "memory") {
     const prefix = kind === "retrieval" ? "gen_ai.retrieval." : "gen_ai.memory.";
     const query = attrs[`${prefix}query.text`];
-    if (typeof query === "string") payload.query = query;
-    const items = decode(attrs[kind === "retrieval" ? `${prefix}documents` : `${prefix}records`]);
+    if (typeof query === "string") payload.query = hides("user_messages") ? hidden("user_messages") : query;
+    let items = decode(attrs[kind === "retrieval" ? `${prefix}documents` : `${prefix}records`]);
+    if (Array.isArray(items) && hides("retrieval_documents")) {
+      const placeholder = hidden("retrieval_documents");
+      items = kind === "retrieval" ? [placeholder] : [{ content: placeholder }];
+    }
     if (Array.isArray(items)) payload[kind === "retrieval" ? "documents" : "records"] = items;
   }
   return scrub.value(payload) as Record<string, unknown>;
@@ -376,8 +469,6 @@ function partTexts(parts: unknown): string[] {
     .filter((p) => (p.type === "text" || p.type === undefined || p.type === null) && typeof p.content === "string")
     .map((p) => p.content as string);
 }
-
-type Message = Record<string, unknown>;
 
 /** Returns the messages in the shape Emet validates, or null when the attribute holds no list. */
 function toMessages(raw: unknown): Message[] | null {
@@ -417,13 +508,6 @@ function toPart(raw: Record<string, unknown>): Record<string, unknown> {
   return part;
 }
 
-/** Python's str() of a decoded JSON value, for the scalars an id can be. */
-function pythonStr(value: unknown): string {
-  if (typeof value === "string") return value;
-  if (typeof value === "boolean") return value ? "True" : "False";
-  return pythonDumps(value);
-}
-
 /** Marks the turn's last model call as the final output when it succeeded and answered in text. */
 function markFinalOutput(spans: EnvelopeSpan[], ends: Map<string, bigint>): void {
   let last: EnvelopeSpan | undefined;
@@ -440,14 +524,23 @@ function markFinalOutput(spans: EnvelopeSpan[], ends: Map<string, bigint>): void
   }
 }
 
-function resource(span: ReadableSpan): Record<string, string> {
+function resource(
+  span: ReadableSpan,
+  scrub: Scrubber,
+  redaction: Redaction | undefined,
+  serviceName: string | undefined,
+): Record<string, string> {
+  // The customer's rules run before clipping, so a name across the cut is still masked
+  const mask = (value: string) => (redaction ? scrub.text(value) : value);
   const attrs = span.resource.attributes;
   const out: Record<string, string> = {};
   for (const key of ["service.name", "service.version", "deployment.environment.name"]) {
     const value = attrs[key];
-    if (typeof value === "string" && value) out[key] = head(value, 255);
+    if (typeof value === "string" && value) out[key] = head(mask(value), 255);
   }
   out["telemetry.sdk.name"] = SDK_NAME;
   out["telemetry.sdk.version"] = VERSION;
-  return out;
+  const plain = new Scrubber(scrub.secrets);
+  if (serviceName) out["service.name"] = redaction ? head(mask(serviceName), 255) : plain.text(serviceName);
+  return redaction ? out : (plain.value(out) as Record<string, string>);
 }

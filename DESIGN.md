@@ -29,6 +29,7 @@ your app ── turn() ──┐
 - **The conversation id comes from `turn()`**, never from the spans.
 - **Identifiers** outside Emet's charset are sent as a readable prefix and a hash, so two distinct ids never collide. Lengths count Unicode code points, as Python does.
 - **Redaction** (`redact.ts`) runs over every string the envelope carries, as the README describes, and counts what it replaced. Its patterns are Python's, with `\b`, `\s` and `\d` rewritten to match what they match in Python's Unicode regular expressions.
+- **Masking** (`masking.ts`, `hiding.ts`, `terms.ts`) is the customer's own rules, off unless `configure()` is given a `Redaction` or an `EMET_HIDE_*` variable is set. Hiding replaces a value before it is read into the payload; the other rules run on every string after the secret patterns, on decoded JSON where a string holds some. Names are looked up by their first word rather than with one expression over all of them, so thousands of names do not hold up the event loop. The turn span carries a manifest, `emet.masking`, of which rules ran; its own attributes make room for it, because Emet refuses a span with more than 16 KiB of them. The customer's `mask` function runs last, and a turn it fails on is never sent.
 - **Errors** keep their message and lose their stack: a status message is cut at a Python traceback or at the first line of a JavaScript stack.
 - **Python's bytes.** Sizes are measured as Python's `json.dumps` writes a value, floats included, and an integer past 2^53 in a tool result keeps every digit.
 
