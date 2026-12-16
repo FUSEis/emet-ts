@@ -9,7 +9,7 @@ afterEach(() => process.chdir(startDir));
 const tempDir = () => mkdtempSync(join(tmpdir(), "emet-delivery-"));
 
 test("every result has the same keys", () => {
-  // emet-cli reads these; a change here is a schema_version bump
+  // emet-cli reads these with .get: adding one is fine, removing or renaming one is a schema_version bump
   const keys = [
     "schema_version",
     "written_at",
@@ -25,6 +25,7 @@ test("every result has the same keys", () => {
     "unattributed",
     "late",
     "late_after_retry",
+    "no_evidence",
     "gaps",
   ].sort();
   expect(Object.keys(newResult("sent")).sort()).toEqual(keys);

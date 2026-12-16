@@ -53,7 +53,7 @@ import { configure, turn, report, flush, writeDeliveryFile } from "emet-sdk";
 | `flush(timeoutMs = 10_000): Promise<boolean>` | Resolves once every finished turn is sent; `false` when the timeout ran out first. |
 | `writeDeliveryFile(path)` | An `onDelivery` callback that saves the latest result to a file, atomically. Its folder must exist and is never created. Write errors are ignored. |
 | `ReportResult` | `status`, `reason`, `trace`, `document` (the report as Emet returned it, or `null`) and `flagged`. Statuses as in the Python README. |
-| `DeliveryResult` | The Python SDK's result, key for key: `schema_version` 1, `status` (`sent`, `stopped`, `skipped`), `reason`, `code`, `trace_id`, `trace`, `conversation`, counts, `unattributed`, `late`, `late_after_retry`, `gaps`. |
+| `DeliveryResult` | The Python SDK's result, key for key: `schema_version` 1, `status` (`sent`, `stopped`, `skipped`), `reason`, `code`, `trace_id`, `trace`, `conversation`, counts, `unattributed`, `late`, `late_after_retry`, `no_evidence`, `gaps`. |
 
 **Environment:** `EMET_APPLICATION_KEY` (required to send), `EMET_ENDPOINT` (optional; production or a localhost address only).
 

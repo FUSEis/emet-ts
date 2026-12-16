@@ -180,6 +180,7 @@ export class Sender {
         break;
       }
       const body = outcome.body;
+      const last = index === batches.length - 1;
       result.batches_sent++;
       result.accepted += integer(body.accepted);
       result.trace ||= text(body.trace);
@@ -187,10 +188,11 @@ export class Sender {
       result.unattributed ||= body.unattributed === true;
       if (body.late === true) {
         // The first attempt at the last batch most likely sealed the trace itself
-        const last = index === batches.length - 1;
         if (last && outcome.retried) result.late_after_retry = true;
         else result.late = true;
       }
+      // Emet counts every batch stored so far, so the last answer covers the turn
+      if (last) result.no_evidence = body.no_evidence === true;
       const gaps = isObject(body.gaps) ? body.gaps : {};
       for (const key of GAP_KEYS) {
         const ids = gaps[key];

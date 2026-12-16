@@ -14,6 +14,10 @@ import { addListener, type CapturedTurn, removeListener, type TurnInfo } from ".
 
 export const KEY_VARIABLE = "EMET_APPLICATION_KEY";
 const OFF_MESSAGE = `Emet is off: ${KEY_VARIABLE} is not set. Create a key for your Application in Emet and set it.`;
+const NO_EVIDENCE =
+  "its conversation has no tool result or retrieved document, so Emet cannot check it. If the agent calls tools, " +
+  "check they emit execute_tool spans; if its context is in the prompt, send it as a retrieval span: " +
+  "https://github.com/FUSEis/emet-ts#send-context-from-the-prompt-as-evidence";
 export const DEFAULT_FLUSH_MS = 10_000;
 
 export interface ConfigureOptions {
@@ -92,6 +96,7 @@ class Pipeline {
       result.unattributed,
       result.late || result.late_after_retry,
       result.gaps,
+      result.no_evidence,
     ]);
     if (outcome !== this.lastOutcome) {
       this.lastOutcome = outcome;
@@ -111,7 +116,7 @@ class Pipeline {
       log.warn(`Emet skipped a turn: ${reason}`);
     } else if (result.status === "stopped") {
       log.warn(`Emet stopped sending turn ${traceId}: ${result.code ? `${reason} (${result.code})` : reason}`);
-    } else if (captured(result)) {
+    } else if (captured(result) && !result.no_evidence) {
       log.info(`Emet captured turn ${traceId}. It shows under AI usage: ${this.origin}/ai-usage`);
     } else {
       const problems = [
@@ -120,6 +125,7 @@ class Pipeline {
         ...Object.entries(result.gaps)
           .filter(([, names]) => names.length)
           .map(([key, names]) => `${key}: ${names.join(", ")}`),
+        ...(result.no_evidence ? [NO_EVIDENCE] : []),
       ];
       log.warn(`Emet received turn ${traceId}, but ${problems.join("; ")}`);
     }

@@ -119,7 +119,8 @@ export function buildEnvelope(captured: CapturedTurn, secrets: readonly string[]
   };
 
   const tops = candidates.filter((s) => !candidateParent(s));
-  const root = tops[0] ?? first;
+  // A span opened before the agent, such as a retrieval, must not take the turn's place
+  const root = tops.find((s) => TURN_OPERATIONS.has(String(s.attributes[OPERATION]))) ?? tops[0] ?? first;
   const startedAt = isoTime(earliest(candidates.map((s) => nanos(s.startTime))));
   const endedAt = isoTime(latest(candidates.map(endNanos)));
   const scrub = new Scrubber(secrets);
@@ -149,8 +150,10 @@ export function buildEnvelope(captured: CapturedTurn, secrets: readonly string[]
     out.push(entry);
   }
   markFinalOutput(out, new Map(candidates.map((s) => [spanId(s), endNanos(s)])));
-  const head0 = out[0];
-  if (scrub.redactions && head0) head0.attributes = { ...head0.attributes, "emet.redactions": scrub.redactions };
+  const turnEntry = out.find((entry) => entry.span_id === rootId);
+  if (scrub.redactions && turnEntry) {
+    turnEntry.attributes = { ...turnEntry.attributes, "emet.redactions": scrub.redactions };
+  }
 
   const envelope: Envelope = {
     tenant_ref: info.tenantRef,

@@ -27,6 +27,8 @@ export interface DeliveryResult {
   unattributed: boolean;
   late: boolean;
   late_after_retry: boolean;
+  /** The conversation has no tool result or retrieved document, so Emet cannot check its answers */
+  no_evidence: boolean;
   /** The tools whose evidence Emet expected and did not get */
   gaps: Record<GapKey, string[]>;
 }
@@ -53,6 +55,7 @@ export function newResult(status: DeliveryResult["status"], reason = "", traceId
     unattributed: false,
     late: false,
     late_after_retry: false,
+    no_evidence: false,
     gaps: { missing_tool_arguments: [], missing_tool_results: [], conflicting_final_outputs: [] },
   };
 }

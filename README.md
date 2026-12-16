@@ -85,6 +85,34 @@ export async function POST(request: Request) {
 
 Start the model call inside the callback: only spans that start there belong to the turn.
 
+### Send context from the prompt as evidence
+
+Emet checks an answer against the tool results and retrieved documents in its conversation, never against the prompt. When a conversation has none, Emet still takes the turn but cannot check it: the delivery result has `no_evidence` set and the SDK logs a warning. If your agent's tools are instrumented, that is all it needs. If its context sits in the prompt instead, send that context as a retrieval span inside `turn()`:
+
+```ts
+import { trace } from "@opentelemetry/api";
+import { generateText } from "ai";
+import { turn } from "emet-sdk";
+
+const tracer = trace.getTracer("my-app");
+const policyText = "Refunds are accepted within 30 days.";
+
+await turn({ tenantRef: user.teamExternalId, conversationId: thread.id, user: user.email }, async () => {
+  const documents = [{ id: "policy-12", content: policyText }];
+  tracer
+    .startSpan("retrieval", {
+      attributes: {
+        "gen_ai.operation.name": "retrieval",
+        "gen_ai.retrieval.documents": JSON.stringify(documents),
+      },
+    })
+    .end();
+  return generateText({ model, tools, system: policyText, prompt: message });
+});
+```
+
+The span carries the documents and needs no body. They are sent as text, unlike the system prompt, after the same secret redaction as everything else.
+
 ### Serverless and shutdown
 
 Turns are sent in the background, after the request that finished them. A long-lived server needs nothing more. A serverless function can be frozen as soon as its response is sent, so call `flush()` where the platform waits for it: in Next.js, `after(() => flush())` as above; elsewhere, `await flush()` before the handler returns. A process stopped by a signal should `await flush()` in its own shutdown handler; the SDK installs none.
@@ -176,7 +204,7 @@ To read a report later, from a job or another request, store the `trace` of the 
 Emet needs the content of a turn to check it: the user's question, each model call's messages, and each tool call's arguments and result. Before anything leaves the process:
 
 - **Secrets are redacted** from every string: keys and tokens of common providers (OpenAI, Anthropic, AWS, GitHub, GitLab, Slack, Stripe, Google, npm), bearer tokens, JWTs, passwords in URLs, assignments such as `DB_PASSWORD=...`, values under keys such as `password` or `api_key`, and your Emet key itself. Redaction is best effort; tell us about a pattern it misses.
-- **The system prompt** travels as a SHA-256 hash, never as text.
+- **The system prompt** travels as a SHA-256 hash, never as text. Context you send as a retrieval span is sent as text.
 - **Images and files** sent inline are replaced by their type, size and digest.
 - **Errors** carry their message, never the stack trace.
 - **Span attributes** are limited to an allowlist of GenAI fields; anything else a framework records is dropped.
@@ -196,7 +224,7 @@ The user you pass to `turn()`, usually their email, is stored on the trace so Em
 | `EMET_APPLICATION_KEY` | The key, read from the environment when `configure()` runs. |
 | `EMET_ENDPOINT` | A localhost address to send to instead of production, for testing against Emet on your machine. `emet-cli login --endpoint` sets it. A value outside production and localhost turns Emet off, with one log line. |
 
-**The delivery result** reports each turn as `sent`, `stopped` or `skipped`, with the reason, the trace and conversation ids, span and batch counts, whether the turn matched a Team (`unattributed`) or arrived after Emet closed it (`late`), and any tools Emet found missing arguments or results. Its keys are the Python SDK's, in snake case. A turn is **captured** when it was sent whole, attributed, on time and with no gaps. The result never holds the key, the tenant, the user or any content.
+**The delivery result** reports each turn as `sent`, `stopped` or `skipped`, with the reason, the trace and conversation ids, span and batch counts, whether the turn matched a Team (`unattributed`) or arrived after Emet closed it (`late`), whether its conversation has anything to check the answer against (`no_evidence`), and any tools Emet found missing arguments or results. Its keys are the Python SDK's, in snake case. A turn is **captured** when it was sent whole, attributed, on time and with no gaps; `no_evidence` does not change that. The result never holds the key, the tenant, the user or any content.
 
 ## Compatibility
 
