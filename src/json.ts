@@ -61,5 +61,12 @@ export function pythonDumps(value: unknown): string {
   return JSON.stringify(String(value));
 }
 
+/** Python's str() of a decoded JSON value, for the scalars an id can be. */
+export function pythonStr(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "boolean") return value ? "True" : "False";
+  return pythonDumps(value);
+}
+
 /** The UTF-8 length of text, as Python's len(text.encode("utf-8")) counts it. */
 export const utf8Length = (text: string): number => Buffer.byteLength(text, "utf8");

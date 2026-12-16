@@ -19,6 +19,17 @@ export function head(text: string, count: number): string {
   return Array.from(text).slice(0, Math.max(0, count)).join("");
 }
 
+/** Python's sorted() order: by code point, where JavaScript's default compares UTF-16 units. */
+export const byCodePoint = (a: string, b: string): number => {
+  const left = Array.from(a);
+  const right = Array.from(b);
+  for (let i = 0; i < Math.min(left.length, right.length); i++) {
+    const diff = (left[i]?.codePointAt(0) ?? 0) - (right[i]?.codePointAt(0) ?? 0);
+    if (diff) return diff;
+  }
+  return left.length - right.length;
+};
+
 /** The length of text in code points, as Python's len() counts it. */
 export function codePoints(text: string): number {
   let count = 0;

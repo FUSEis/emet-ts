@@ -3,14 +3,16 @@
  * Emet uses elsewhere. Python's \b, \s and \d are Unicode-aware and JavaScript's are not, so they are spelled out.
  */
 import { createHash } from "node:crypto";
-import { isRawJson } from "./json.js";
+import { head } from "./ids.js";
+import { isRawJson, parseJson, pythonDumps } from "./json.js";
+import type { Redaction } from "./masking.js";
 
 // Python's \w in a str pattern: letters, numbers and the underscore
-const WORD = String.raw`[\p{L}\p{N}_]`;
+export const WORD = String.raw`[\p{L}\p{N}_]`;
 // Python's \b: a word character on exactly one side
 const B = `(?:(?<=${WORD})(?!${WORD})|(?<!${WORD})(?=${WORD}))`;
 // Python's \s: what str.isspace() accepts
-const SPACE_CHARS = String.raw`\t\n\v\f\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000`;
+export const SPACE_CHARS = String.raw`\t\n\v\f\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000`;
 const S = `[${SPACE_CHARS}]`;
 const SPACES = new RegExp(`${S}+`, "gu");
 const EDGE_SPACES = new RegExp(`^${S}+|${S}+$`, "gu");
@@ -68,6 +70,25 @@ export const BASE64_RUN = new RegExp(
 const LONE_SURROGATE = /\p{Surrogate}/gu;
 const BASE64_TEXT = /^([A-Za-z0-9+/]*)(={0,2})$/;
 
+/** Starts every placeholder that stands for a client */
+export const PLACEHOLDER_PREFIX = "Client_";
+const PLACEHOLDERS = new RegExp(String.raw`\[REDACTED:[^\]]*\]|${PLACEHOLDER_PREFIX}[0-9a-f]+`, "gu");
+const DIGIT = /\p{Nd}/u;
+const JSON_START = new RegExp(`^${S}*(?:[{[]|"[^]*\\\\)`, "u");
+// A whole string, or one of the number names Python's JSON reads and writes and JavaScript's does not
+const STRING_OR_NAME = /"(?:[^"\\]|\\[\s\S])*"|-?Infinity|NaN/gu;
+
+/**
+ * The JSON object, array or string a text holds, and whether the text is JSON as JavaScript reads it. A string counts
+ * only when it holds an escape. NaN and Infinity read as null, so a result that holds one is still masked key by key.
+ */
+function jsonContainer(text: string): [decoded: unknown, exact: boolean] {
+  if (!JSON_START.test(text)) return [undefined, true];
+  const decoded = parseJson(text);
+  if (decoded !== undefined) return [decoded, true];
+  return [parseJson(text.replace(STRING_OR_NAME, (token) => (token.startsWith('"') ? token : "null"))), false];
+}
+
 /** Returns the text with secrets replaced by [REDACTED:kind], and how many were replaced. */
 export function redact(text: string, secrets: readonly string[] = []): [string, number] {
   let count = 0;
@@ -110,32 +131,75 @@ export function mediaDescriptor(mediaType: string, data: string): string {
   return `[${mediaType || "binary"} not sent: ${raw.length} bytes, sha256 ${digest}]`;
 }
 
-/** Redacts and cleans every string, counting redactions. */
+/** Redacts and cleans every string, counting redactions per rule. */
 export class Scrubber {
   redactions = 0;
 
-  constructor(private readonly secrets: readonly string[] = []) {}
+  /** Redactions by rule, when the customer set any */
+  readonly counts = new Map<string, number>();
+
+  constructor(
+    readonly secrets: readonly string[] = [],
+    private readonly redaction?: Redaction,
+  ) {}
 
   text(text: string): string {
     if (BASE64_RUN.test(text)) return mediaDescriptor("base64", text.replace(EDGE_SPACES, ""));
     const [out, count] = redact(cleanText(text), this.secrets);
+    this.count("secret", count);
+    return this.redaction ? this.ruled(out, this.redaction) : out;
+  }
+
+  private count(name: string, count = 1): void {
     this.redactions += count;
+    if (this.redaction && count) this.counts.set(name, (this.counts.get(name) ?? 0) + count);
+  }
+
+  private ruled(text: string, redaction: Redaction): string {
+    const counts = new Map<string, number>();
+    const out = redaction.text(text, counts);
+    for (const [name, count] of counts) this.count(name, count);
     return out;
+  }
+
+  /** A number the customer's rules replace whole, or undefined: one they match in part is a metric, and stays. */
+  private number(value: unknown, redaction: Redaction): string | undefined {
+    const digits = pythonDumps(value);
+    const counts = new Map<string, number>();
+    const masked = redaction.text(digits, counts);
+    if (masked === digits || DIGIT.test(masked.replace(PLACEHOLDERS, ""))) return undefined;
+    for (const [name, count] of counts) this.counts.set(name, (this.counts.get(name) ?? 0) + count);
+    this.redactions++;
+    return masked;
+  }
+
+  /** JSON held in a string, masked as the value it encodes, or undefined when no rule touches it. */
+  private container(text: string): string | undefined {
+    const [decoded, exact] = jsonContainer(text);
+    if (decoded === undefined) return undefined;
+    const before = pythonDumps(decoded);
+    const masked = pythonDumps(this.value(decoded));
+    return exact && masked === before ? undefined : masked;
   }
 
   /** Every string, keys included; a non-empty string under a sensitive key whatever it holds; non-finite numbers. */
   value(value: unknown): unknown {
-    if (typeof value === "string") return this.text(value);
-    if (typeof value === "number") return Number.isFinite(value) ? value : null;
+    const { redaction } = this;
+    if (typeof value === "string") return (redaction && this.container(value)) ?? this.text(value);
+    if (typeof value === "number" && !Number.isFinite(value)) return null;
+    if (typeof value === "number" || isRawJson(value)) return (redaction && this.number(value, redaction)) ?? value;
     if (Array.isArray(value)) return value.map((item) => this.value(item));
-    // An integer kept with all its digits is a number, not an object
-    if (isRawJson(value)) return value;
     if (value !== null && typeof value === "object") {
       // fromEntries defines own properties, so a key such as __proto__ stays data
       return Object.fromEntries(
         Object.entries(value).map(([key, item]) => {
+          if (redaction?.masksField(key)) {
+            this.count("field");
+            const masked = this.text(key);
+            return [masked, `[MASKED:${head(masked.toLowerCase(), 64)}]`];
+          }
           if (typeof item === "string" && item && SENSITIVE_KEY.test(key)) {
-            this.redactions++;
+            this.count("secret_field");
             return [this.text(key), "[REDACTED:secret_field]"];
           }
           return [this.text(key), this.value(item)];
